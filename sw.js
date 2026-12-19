@@ -1,7 +1,7 @@
 // Пиксельный мир — работа без интернета.
 // Меняй VERSION при каждом обновлении игры, чтобы планшет скачал новую версию.
-const VERSION = 'pixel-world-v5';
-const FILES = ['./', './index.html', './core.js?v=4', './art.js?v=4', './levels.js?v=4', './screens.js?v=4', './city.js?v=4', './school.js?v=4', './newyear.js?v=4', './main.js?v=4', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'pixel-world-v6';
+const FILES = ['./', './index.html', './core.js?v=5', './art.js?v=5', './levels.js?v=5', './screens.js?v=5', './city.js?v=5', './school.js?v=5', './newyear.js?v=5', './main.js?v=5', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

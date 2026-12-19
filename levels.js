@@ -116,7 +116,7 @@ function makeBoss(spec, id, scale, slot) {
   if (spec.sea) { y = FLOOR - h + 10; x = 1200 - w; }
   if (spec.move === 'float') { y = 300 - h / 2; x = 1170 - w; }
   if (slot !== undefined) { x = [1000, 820, 1080][slot] - (img ? w / 2 : 0); if (spec.move === 'float') y = [200, 260, 330][slot]; }
-  return { id, spec, img, w, h, x, y, homeX: x, homeY: y, hp: spec.hp, max: spec.hp, next: 2.2 + (slot || 0) * 0.7, ai: 0, warn: 0, pending: null, flash: 0, shake: 0, mode: 'idle', vx: 0, vy: 0, t: Math.random() * 6, dead: false };
+  return { id, spec, img, w, h, x, y, homeX: x, homeY: y, hp: 3, max: 3, inv: 0, next: 2.2 + (slot || 0) * 0.7, ai: 0, warn: 0, pending: null, flash: 0, shake: 0, mode: 'idle', vx: 0, vy: 0, t: Math.random() * 6, dead: false };
 }
 function startLevel(n) {
   const cfg = LEVELS[n - 1];
@@ -130,7 +130,7 @@ function startLevel(n) {
 }
 function spawnFinal(slot) {
   const id = L.queue.shift(); if (!id) return;
-  const spec = { ...FINAL_SPEC[id], hp: 10, every: 3.2 };
+  const spec = { ...FINAL_SPEC[id], hp: 3, every: 3.2 };
   const b = makeBoss(spec, id, 4, slot); b.slot = slot; b.spawnT = 0.8; L.bosses.push(b);
   burst(b.x + b.w / 2, b.y + b.h / 2, ['#b98cff', '#ffffff'], 16);
 }
@@ -179,8 +179,8 @@ function updateLevel(dt) {
   // лазеры
   for (const Lz of L.lasers) {
     Lz.x += Lz.d * 1400 * dt; const tip = { x: Lz.x + Lz.d * 30, y: Lz.y };
-    for (const b of L.bosses) if (!b.dead && !b.spawnT && inRect(tip, bossBox(b))) {
-      Lz.dead = true; b.hp--; b.flash = 0.12; b.shake = Math.max(b.shake, 0.12); SFX.hit(); burst(tip.x, tip.y, ['#46f0d6', '#ffffff', '#ffd23f'], 8); floatText(tip.x, tip.y - 20, '-1');
+    for (const b of L.bosses) if (!b.dead && !b.spawnT && !(b.inv > 0) && inRect(tip, bossBox(b))) {
+      Lz.dead = true; b.hp--; b.inv = 0.7; b.flash = 0.25; b.shake = Math.max(b.shake, 0.12); SFX.hit(); burst(tip.x, tip.y, ['#46f0d6', '#ffffff', '#ffd23f'], 8); floatText(tip.x, tip.y - 20, '-1');
       if (b.hp <= 0) killBoss(b); break;
     }
     if (Lz.dead) continue;
@@ -193,7 +193,7 @@ function updateLevel(dt) {
   for (const b of L.bosses) {
     if (b.dead) { b.deadT += dt; continue; }
     if (b.spawnT) { b.spawnT = Math.max(0, b.spawnT - dt); continue; }
-    b.t += dt; b.flash -= dt; b.shake -= dt;
+    b.t += dt; b.flash -= dt; b.shake -= dt; b.inv -= dt;
     const angry = b.hp <= b.max / 2, spec = b.spec;
     if (spec.move === 'float' && b.mode === 'idle') { b.x = b.homeX + Math.sin(b.t * 0.7) * 90; b.y = b.homeY + Math.sin(b.t * 1.3) * 90; }
     if (b.mode === 'charge') {
@@ -333,7 +333,7 @@ function drawHud() {
   alive.slice(0, 3).forEach((b, i) => {
     const y = 126 + i * 40, x = 470;
     rr(x, y, 340, 34, 10, '#2b2160', '#b98cff', 3); text(b.spec.name, x + 12, y + 17, 15, '#ffffff');
-    ctx.fillStyle = OUT; ctx.fillRect(x + 168, y + 9, 160, 16); ctx.fillStyle = '#ff3b6b'; ctx.fillRect(x + 170, y + 11, 156 * b.hp / b.max, 12);
+    for (let k = 0; k < b.max; k++) ctx.drawImage(k < b.hp ? ART.heart : ART.heartE, x + 214 + k * 34, y + 9);
   });
   if (cfg.final && L.queue.length) text('Ещё боссов: ' + L.queue.length, 640, 126 + Math.min(3, alive.length) * 40 + 16, 18, '#ffd23f', 'center', 700, OUT);
   // лазер
