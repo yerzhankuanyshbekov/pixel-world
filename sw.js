@@ -1,10 +1,10 @@
 // Пиксельный мир — работа без интернета.
 // Меняй VERSION при каждом обновлении игры, чтобы планшет скачал новую версию.
-const VERSION = 'pixel-world-v4';
-const FILES = ['./', './index.html', './core.js', './art.js', './levels.js', './screens.js', './city.js', './school.js', './newyear.js', './main.js', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'pixel-world-v5';
+const FILES = ['./', './index.html', './core.js?v=4', './art.js?v=4', './levels.js?v=4', './screens.js?v=4', './city.js?v=4', './school.js?v=4', './newyear.js?v=4', './main.js?v=4', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
