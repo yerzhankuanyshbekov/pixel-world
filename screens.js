@@ -28,7 +28,7 @@ SCENES.menu = {
     cover(160, 104, 60, 30, menuCol.coinL); text(String(save.coins), 166, 119, 26, '#ffffff');
     cover(1112, 20, 98, 40, menuCol.coinR); text(String(save.coins), 1161, 41, 30, '#ffffff', 'center');
     rr(22, 128, 90, 30, 10, '#ff8cc6', '#ffffff', 3); text(save.age + ' лет', 67, 143, 19, '#ffffff', 'center');
-    if (save.fairy) { rr(118, 128, 70, 30, 10, '#bff3ff', '#ffffff', 3); text('фея', 153, 143, 18, OUT, 'center'); }
+    if (save.fairy) { const fw = isBoy() ? 140 : 70; rr(118, 128, fw, 30, 10, isBoy() ? '#b8f0a0' : '#bff3ff', '#ffffff', 3); text(formName(), 118 + fw / 2, 143, 18, OUT, 'center'); }
     if (!settingsOpen) {
       const bob = Math.sin(T * 5) * 6;
       rr(318 + bob, 186, 236, 40, 12, '#ffffff', null, 3); text('Нажми, чтобы играть!', 436 + bob, 206, 17, OUT, 'center');
@@ -112,33 +112,35 @@ SCENES.map = {
 };
 
 // ================== ГАРДЕРОБ ==================
-const HEAD_ITEMS = [['none', 'Ничего', 0], ['crown', 'Корона', 0], ['bow', 'Бантик', 10], ['ears', 'Ушки', 25], ['wreath', 'Венок', 30], ['candy', 'Ободок с конфетами', 25]];
+const HEAD_ITEMS = [['none', 'Ничего', 0], ['crown', 'Корона', 0], ['bow', 'Бантик', 10], ['ears', 'Ушки', 25], ['wreath', 'Венок', 30], ['candy', 'Ободок с конфетами', 25], ['cap', 'Кепка', 0]];
 SCENES.wardrobe = {
   update(dt) { music(dt, 'castle'); },
   draw() {
-    darkBg(); plaque('Гардероб', 'Создай свою героиню'); backButton(() => go('menu')); coinBadge();
+    darkBg(); plaque('Гардероб', isBoy() ? 'Создай своего героя' : 'Создай свою героиню'); backButton(() => go('menu')); coinBadge();
     button('Туалетный столик', 180, 18, 250, 54, () => go('beauty', 'wardrobe'), 'pink', 22);
     panel(40, 140, 380, 540);
     rr(80, 170, 300, 400, 150, '#cfeaff', '#ffd23f', 8);
+    drawWings(230, 540 - 190 * 1.5, save.look, save.fairy, 1.5);
     const f = girl(save.look, 'idle', false, save.fairy).r; ctx.drawImage(f, 230 - 12.5 * GPX * 1.5 - 4, 540 - 190 * 1.5, f.width * 1.5, f.height * 1.5);
-    rr(110, 600, 240, 44, 12, '#ff8cc6', '#ffffff', 3); text('Возраст: ' + save.age + ' лет' + (save.fairy ? ' · фея' : ''), 230, 622, 21, '#ffffff', 'center');
+    rr(110, 600, 240, 44, 12, '#ff8cc6', '#ffffff', 3); text('Возраст: ' + save.age + ' лет' + (save.fairy ? ' · ' + formName() : ''), 230, 622, 21, '#ffffff', 'center');
     panel(450, 140, 790, 540);
     const L0 = save.look; let y = 168;
     const row = (label, items, cur, set) => {
       text(label, 474, y + 22, 22, '#ffffff'); let x = 650;
       items.forEach((it, i) => {
         const sel = cur === i; const w = it.w || 46;
-        if (x + w > 1222) { x = 650; y += 54; }
+        if (x + w > 1222) { x = 650; y += 52; }
         if (it.color) { rr(x, y, w, 46, 10, it.color, sel ? '#ff8cc6' : '#ffffff', sel ? 6 : 3); }
         else { rr(x, y, w, 46, 10, sel ? '#ff8cc6' : it.locked ? '#4a4470' : '#ffe9c4', sel ? '#ffffff' : '#f0a43a', 3); text(it.label, x + w / 2 - (it.locked ? 10 : 0), y + 23, 18, sel ? '#ffffff' : it.locked ? '#c9c5e6' : OUT, 'center'); if (it.locked) { ctx.drawImage(ART.coinS, x + w - 30, y + 11); } }
         hotspot([x, y, w, 46], () => set(i, it)); x += w + 10;
       });
-      y += 60;
+      y += 56;
     };
-    row('Причёска', [{ label: 'Длинная', w: 120 }, { label: 'Короткая', w: 120 }], L0.style === 'short' ? 1 : 0, i => { L0.style = i ? 'short' : 'long'; persist(); SFX.click(); });
+    row('Герой', [{ label: 'Девочка', w: 130 }, { label: 'Мальчик', w: 130 }], isBoy() ? 1 : 0, i => { const boy = !!i; if (boy === isBoy()) return; L0.gender = boy ? 'boy' : 'girl'; if (boy && L0.head === 'crown') L0.head = 'cap'; if (boy && L0.skirt === 0) L0.skirt = 2; if (!boy && L0.head === 'cap') L0.head = 'crown'; persist(); SFX.magic(); say(boy ? 'Теперь ты играешь за мальчика!' : 'Теперь ты играешь за девочку!'); });
+    if (!isBoy()) row('Причёска', [{ label: 'Длинная', w: 120 }, { label: 'Короткая', w: 120 }], L0.style === 'short' ? 1 : 0, i => { L0.style = i ? 'short' : 'long'; persist(); SFX.click(); });
     row('Цвет волос', HAIRS.map(h => ({ color: h[0] })), L0.hair, i => { L0.hair = i; persist(); SFX.click(); });
-    row('Кофточка', TOPS.map(t => ({ color: t[0] })), L0.top, i => { L0.top = i; persist(); SFX.click(); });
-    row('Юбка', SKIRTS.map(t => ({ color: t[0] })), L0.skirt, i => { L0.skirt = i; persist(); SFX.click(); });
+    row(isBoy() ? 'Футболка' : 'Кофточка', TOPS.map(t => ({ color: t[0] })), L0.top, i => { L0.top = i; persist(); SFX.click(); });
+    row(isBoy() ? 'Брюки' : 'Юбка', SKIRTS.map(t => ({ color: t[0] })), L0.skirt, i => { L0.skirt = i; persist(); SFX.click(); });
     row('Обувь', SHOES.map(t => ({ color: t[0] })), L0.shoes, i => { L0.shoes = i; persist(); SFX.click(); });
     row('На голове', HEAD_ITEMS.map(([id, label]) => ({ id, label, w: id === 'candy' ? 214 : 104, locked: !save.owned.includes(id) && id !== 'none' })), HEAD_ITEMS.findIndex(h => h[0] === L0.head), (i, it) => {
       if (it.locked) { say(it.label + ' продаётся в магазине Wildberries!'); return; } L0.head = it.id; persist(); SFX.click(); });
@@ -281,7 +283,7 @@ const WORLD_NPC = {
   angels: [['angel', 300, 'Здравствуй! Тут течёт молочная река.'], ['angel', 900, 'Ангелы носят белое!'], ['butterfly', 1100, 'Порх!']],
   demons: [['imp', 320, 'Хи-хи! Я добрый демонёнок!'], ['imp', 900, 'Смотри, какая тёмная река!']],
   unicorns: [['unicorn', 320, 'Иго-го! Радуга — моя!'], ['unicorn', 950, 'Иго-го! У меня розовый хвостик!']],
-  judges: [['owl', 320, 'Угу! Я судья-сова.'], ['fairy', 950, 'В 18 лет девочки становятся феями!'], ['bunny', 1100, 'Лесной дух где-то рядом…']],
+  judges: [['owl', 320, 'Угу! Я судья-сова.'], ['fairy', 950, 'В 18 лет девочки — феи, а мальчики — лесные духи!'], ['bunny', 1100, 'Лесной дух где-то рядом…']],
 };
 let WS = null;
 SCENES.world = {
@@ -351,7 +353,7 @@ SCENES.finale = {
     const ph = FIN.phase, t = FIN.t;
     if (ph <= 1) darkBg(imgLevel, 0.72); else ctx.drawImage(bgCache.w_judges, 0, 0, W, H);
     for (const p of FIN.parts) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 6, 6); }
-    if (ph === 0) { text('Все 10 уровней пройдены!', 640, 300, 52, '#ffd23f', 'center', 700, OUT); text('Ты победила всех боссов Мира монстров!', 640, 370, 28, '#ffffff', 'center', 700, OUT); }
+    if (ph === 0) { text('Все 10 уровней пройдены!', 640, 300, 52, '#ffd23f', 'center', 700, OUT); text((isBoy() ? 'Ты победил' : 'Ты победила') + ' всех боссов Мира монстров!', 640, 370, 28, '#ffffff', 'center', 700, OUT); }
     if (ph === 1) {
       text('Открываются все миры!', 640, 120, 46, '#ffffff', 'center', 700, OUT);
       WORLDS.forEach((w, i) => { const appear = (t - 3.5) - i * 0.5; if (appear < 0) return; const a = i / 9 * 6.28 - 1.57, x = 640 + Math.cos(a) * 280, y = 410 + Math.sin(a) * 210, k = Math.min(1, appear * 3);
@@ -365,7 +367,7 @@ SCENES.finale = {
       if (ph === 3) text('Превращение…', 640, 220, 40, '#ffffff', 'center', 700, OUT);
     }
     if (ph >= 4) {
-      text('Ты стала феей!', 640, 210, 44, '#bff3ff', 'center', 700, OUT);
+      text(isBoy() ? 'Ты стал лесным духом!' : 'Ты стала феей!', 640, 210, 44, isBoy() ? '#b8f0a0' : '#bff3ff', 'center', 700, OUT);
       panel(330, 250, 620, 150, 'rgba(122, 63, 208, 0.95)');
       text('Вторая глава скоро выйдет!', 640, 325, 42, '#ffd23f', 'center', 700, OUT);
       button('Путешествовать', 340, 620, 290, 64, () => go('map'));

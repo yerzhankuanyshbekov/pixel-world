@@ -28,6 +28,7 @@ const HEADS = {
   ears: ['..........................', '......KK..........KK......', '.....KHPK........KPHK.....', '......KKHHHHHHHHHHKK......'],
   wreath: ['..........................', '..........................', '.......F.L.F.L.F.L.F......', '.......KFLWLFLWLFLWKK.....'],
   candy: ['..........................', '........C..C..C..C........', '.......CoC.CoC.CoC........', '.......KKyyyyyyyyKK.......'],
+  cap: ['..........................', '..........................', '..........KKKKKK..........', '........KKUUUUUUKK........'],
 };
 const FACE = [
   '.....KKdHHHHHHHHHHdKK.....', '....KdHHHhhHHHHHHHHHdK....', '...KdHHhhHHHHHHHHHHHHdK...', '..KdHHhHHHHHHHHHHHHHHHdK..',
@@ -35,6 +36,9 @@ const FACE = [
   '.KHHdSSSSSSSSSSSSSSSSdHHK.', '.KHHSSSKKKSSSSSSKKKSSSHHK.', '.KHHSSSwEESSSSSSwEESSSHHK.', '.KHHSSSEeESSSSSSEeESSSHHK.',
   '.KHHSPPEEESSSSSSEEEPPSHHK.', '.KHHSSSSSSSSKKSSSSSSSSHHK.',
 ];
+// мальчик: короткие волосы сверху, лицо открыто по бокам, футболка и брюки
+const FACE_BOY = FACE.map((r, i) => i >= 8 ? '..KS' + r.slice(4, 22).replace(/d/g, 'S') + 'SK..' : r);
+const PANTS = ['.....KBBBBBBBBBBBBBBK.....', '.....KBBBBBBBBBBBBBBK.....', '.....KBBBBBBbbBBBBBBK.....', '......KBBBBBKKBBBBBK......', '.......KBBBK..KBBBK.......'];
 const BODY_LONG = [
   '.KHHdSSSSSSSSSSSSSSSSdHHK.', '.KHHHdsSSSSSSSSSSSSsdHHHK.', '.KHHHHddSSSSSSSSSSddHHHHK.', '.KHHHHHKKsSSSSSSsKKHHHHHK.',
   '.KHHHHKTTTsSSSSsTTTKHHHHK.', '.KHHHKTTTTTTRRTTTTTTKHHHK.', '..KHHKTTTTTRRRRTTTTTKHHK..', '..KHHKTTTTTTTTTTTTTTKHHK..',
@@ -45,6 +49,7 @@ const BODY_SHORT = [
   '......KTTTsSSSSsTTTK......', '.....KTTTTTTRRTTTTTTK.....', '.....KTTTTTRRRRTTTTTK.....', '.....KTTTTTTTTTTTTTTK.....',
   '....KSTTTTTTTTTTTTTTSK....', '....KSKTTTTTTTTTTTTKSK....',
 ];
+const BODY_BOY = ['..KSSSSSSSSSSSSSSSSSSSSK..', '...KKsSSSSSSSSSSSSSSsKK...', '.....KKsSSSSSSSSSSsKK.....', ...BODY_SHORT.slice(3).map(r => r.replace(/R/g, 'T'))];
 const SKIRT = ['.....KBBBBBBBBBBBBBBK.....', '....KBBbBBBbBBBbBBBbBK....', '...KBBbBBBbBBBBbBBBbBBK...', '...KbbbbbbbbbbbbbbbbbbK...', '....KKKKKKKKKKKKKKKKKK....'];
 const LEGS = {
   idle: ['........KSSK..KSSK........', '........KSSK..KSSK........', '........KWWK..KWWK........', '.......KOOOK..KOOOK.......', '.......KKKKK..KKKKK.......'],
@@ -59,14 +64,17 @@ const girlCache = new Map();
 function lookPal(look) {
   const h = HAIRS[look.hair] || HAIRS[0], sk = SKIRTS[look.skirt] || SKIRTS[0];
   return { K: OUT, Y: '#ffd23f', y: '#e9a21f', R: '#ff5c9a', H: h[0], h: h[1], d: h[2], S: '#ffdcc6', s: '#f2b89e', E: '#3a2a6a', e: '#7d6be0', w: '#ffffff', W: '#ffffff', P: '#ff9eb8',
-    T: (TOPS[look.top] || TOPS[0])[0], B: sk[0], b: sk[1], O: (SHOES[look.shoes] || SHOES[0])[0], F: '#ff8cc6', L: '#4ccf6a', C: '#ff9f43', o: '#ffd23f', G: '#ff8cc6', Q: '#ffffff', A: '#bff3ff', a: '#ffc2e0',
+    T: (TOPS[look.top] || TOPS[0])[0], B: sk[0], b: sk[1], O: (SHOES[look.shoes] || SHOES[0])[0], F: '#ff8cc6', L: '#4ccf6a', C: '#ff9f43', o: '#ffd23f', G: '#ff8cc6', Q: '#ffffff', A: '#bff3ff', a: '#ffc2e0', U: '#5ab8ff', u: '#2a88d0',
     ...(look.tone >= 0 ? { S: BEAUTY.tone[look.tone][1], s: BEAUTY.tone[look.tone][2] } : {}), ...(look.blush >= 0 ? { P: BEAUTY.blush[look.blush] } : {}),
     M: BEAUTY.lips[look.lips] || OUT, Z: BEAUTY.shadow[look.shadow] || '#ffdcc6', J: BEAUTY.earrings[look.earrings] || '#ffd23f', N: BEAUTY.necklace[look.necklace] || '#ffd23f', n: look.necklace === 0 ? '#ff5c9a' : '#ffffff', V: BEAUTY.bracelet[look.bracelet] || '#ffd23f' };
 }
 function girlRows(look, legs, gun) {
   const head = HEADS[look.head] || HEADS.none;
-  let rows = pad([...head, ...FACE, ...(look.style === 'short' ? BODY_SHORT : BODY_LONG), ...SKIRT, ...LEGS[legs]], GW);
+  const boy = look.gender === 'boy';
+  let rows = boy ? pad([...head, ...FACE_BOY, ...BODY_BOY, ...PANTS, ...LEGS[legs].map((r, i) => i < 2 ? r.replace(/S/g, 'B') : r)], GW)
+    : pad([...head, ...FACE, ...(look.style === 'short' ? BODY_SHORT : BODY_LONG), ...SKIRT, ...LEGS[legs]], GW);
   const put = (y, xs, ch) => { const a = [...rows[y]]; for (const x of xs) a[x] = ch; rows[y] = a.join(''); };
+  if (look.head === 'cap') { for (const y of [4, 5, 6]) rows[y] = rows[y].replace(/[Hhd]/g, y < 6 ? 'U' : 'u'); put(5, [12, 13], 'W'); put(6, [22, 23, 24], 'u'); put(6, [25], 'K'); put(7, [24, 25], 'K'); }
   if (look.shadow >= 0) put(12, [7, 8, 9, 16, 17, 18], 'Z');
   if (look.lips >= 0) put(17, [12, 13], 'M');
   if (look.earrings >= 0) { put(17, [4, 21], 'J'); put(18, [4, 21], 'J'); }
@@ -81,15 +89,27 @@ function girl(look, legs = 'idle', gun = false, fairy = false) {
   if (girlCache.has(key)) return girlCache.get(key);
   const c = document.createElement('canvas'); c.width = GW * GPX; c.height = 38 * GPX; const g = c.getContext('2d');
   const pal = lookPal(look);
-  if (fairy || look.wings) g.drawImage(sprite(WINGS, { K: OUT, A: '#bff3ff', a: '#ffc2e0' }, GPX), 4 * GPX, 17 * GPX);
   g.drawImage(sprite(girlRows(look, legs, gun), pal, GPX), 0, 0);
   if (look.wand && !gun) g.drawImage(sprite(WAND, { K: OUT, Y: '#ffd23f', W: '#ffffff', G: '#ff8cc6' }, GPX), 19 * GPX, 18 * GPX);
   const f = { r: c, l: mirror(c) }; girlCache.set(key, f); return f;
 }
+// большие крылья торчат по бокам: у феи голубые, у лесного духа — зелёные листья
+const WING_HALF = ['....KKK.....', '..KKAAAK....', '.KAAAAAAK...', 'KAAaAAAAAK..', 'KAAAaAAAAAK.', 'KAAAAaAAAAK.', '.KAAAAaAAAK.', '..KAAAAAAAK.', '...KKAAAAAK.', '..KAAAAAAK..', '.KAAaAAAK...', '.KAAAaAK....', '..KAAAK.....', '...KKK......'];
+const WINGS_BIG = WING_HALF.map(r => r + '.'.repeat(12) + [...r].reverse().join(''));
+const wingImg = {};
+function drawWings(cx, top, look, fairy, s = 1) {
+  if (!(fairy || look.wings)) return;
+  const spirit = fairy && look.gender === 'boy', k = spirit ? 'g' : 'b';
+  if (!wingImg[k]) wingImg[k] = sprite(WINGS_BIG, spirit ? { K: OUT, A: '#7ad86e', a: '#2a9a48' } : { K: OUT, A: '#bff3ff', a: '#ffc2e0' }, GPX);
+  const im = wingImg[k], flap = 1 + Math.sin(T * 5) * 0.04;
+  ctx.drawImage(im, Math.round(cx - im.width * s * flap / 2), Math.round(top + 13 * GPX * s), Math.round(im.width * s * flap), Math.round(im.height * s));
+}
 function drawGirl(x, feetY, face, legs, gun, look, fairy, blink) {
   if (blink) return;
+  drawWings(x, feetY - 190, look, fairy);
   const rb = ['#ff5a6a', '#ffa14a', '#ffe066', '#6ad66a', '#5ab8ff', '#c07aff'];
   if (look.aura) for (let k = 0; k < 10; k++) { const a = T * 1.4 + k * 0.628, s = (Math.floor(T * 6) + k) % 3 ? 3 : 5; ctx.fillStyle = rb[k % 6]; ctx.fillRect(Math.round(x + Math.cos(a) * 72 - s), Math.round(feetY - 95 + Math.sin(a) * 100 - 1), s * 2, 3); ctx.fillRect(Math.round(x + Math.cos(a) * 72 - 1), Math.round(feetY - 95 + Math.sin(a) * 100 - s), 3, s * 2); }
+  if (fairy && look.gender === 'boy') for (let k = 0; k < 7; k++) { const u = (T * 0.25 + k / 7) % 1, lx = Math.round(x + Math.sin(k * 2.1 + T * 1.5) * 66), ly = Math.round(feetY - 210 + u * 210); ctx.globalAlpha = 1 - u * 0.7; ctx.fillStyle = k % 2 ? '#7ad86e' : '#2a9a48'; ctx.fillRect(lx, ly, 8, 5); ctx.fillRect(lx + 2, ly - 2, 4, 9); ctx.fillStyle = '#c8f0a0'; ctx.fillRect(lx + 3, ly + 1, 2, 3); } ctx.globalAlpha = 1;
   const f = girl(look, legs, gun, fairy);
   ctx.drawImage(face > 0 ? f.r : f.l, Math.round(x - (face > 0 ? 12.5 : 18.5) * GPX), Math.round(feetY - 190));
   const pf = look.perfume && PERFUMES.find(p => p[0] === look.perfume);

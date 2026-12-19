@@ -25,15 +25,18 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 // --- сохранение ---
 const SAVE_KEY = 'pixel-world-save-v1';
 const DEFAULT_SAVE = { levels: 0, age: 8, coins: 0, sound: true, fairy: false, chapterDone: false,
-  look: { style: 'long', hair: 0, top: 0, skirt: 0, shoes: 0, head: 'crown', wings: false,
+  look: { gender: 'girl', style: 'long', hair: 0, top: 0, skirt: 0, shoes: 0, head: 'crown', wings: false,
     lips: -1, shadow: -1, blush: -1, tone: -1, earrings: -1, necklace: -1, bracelet: -1, wand: false, aura: false, butterflies: false, perfume: null },
-  owned: ['crown'], figures: [], gifts: [], stars: [] };
+  owned: ['crown', 'cap'], figures: [], gifts: [], stars: [] };
 const clone = o => JSON.parse(JSON.stringify(o));
 let save = clone(DEFAULT_SAVE);
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
   if (s) save = { ...save, ...s, look: { ...save.look, ...(s.look || {}) } };
 } catch (e) {}
+if (!save.owned.includes('cap')) save.owned.push('cap');
+const isBoy = () => save.look.gender === 'boy';
+const formName = () => isBoy() ? 'лесной дух' : 'фея';
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 function restartChapter() { save.levels = 0; save.age = 8; save.fairy = false; save.chapterDone = false; save.look.wings = save.owned.includes('wings') && save.look.wings; persist(); }
 
