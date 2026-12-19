@@ -97,6 +97,7 @@ SCENES.newyear = {
     }
     const legs = !P.ground ? 'jump' : Math.abs(P.slide) > 30 && !(P.x > 880 && P.x < 1440) ? (Math.floor(P.walk) % 2 ? 'walkA' : 'walkB') : 'idle';
     drawGirl(P.x, P.y, P.face, legs, false, save.look, save.fairy, false);
+    drawBuddy(P);
     for (const p of NY.parts) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 7, 7); }
     ctx.restore();
     ctx.fillStyle = '#ffffff'; for (const s of NY.snow) ctx.fillRect(Math.round(s.x), Math.round(s.y), s.s, s.s);

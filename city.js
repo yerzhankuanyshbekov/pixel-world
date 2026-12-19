@@ -146,6 +146,7 @@ SCENES.city = {
     }
     const legs = !P.ground ? 'jump' : P.vx ? (Math.floor(P.walk) % 2 ? 'walkA' : 'walkB') : 'idle';
     drawGirl(P.x, P.y, P.face, legs, false, save.look, save.fairy, false);
+    drawBuddy(P);
     for (const c of CS.cars) { const im = c.dir > 0 ? c.c.r : c.c.l; ctx.drawImage(im, Math.round(c.x - 80), 640); }
     for (const p of CS.parts) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 6, 6); }
     ctx.restore();

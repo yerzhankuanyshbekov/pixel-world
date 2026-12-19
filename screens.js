@@ -104,8 +104,9 @@ SCENES.map = {
       else { ctx.drawImage(ART.lock, x + 150, y + 96); text('Закрыто', x + 200, y + 118, 20, '#ffd23f'); }
       hotspot([x, y, 368, 146], () => { if (i === 0) go('levels'); else if (open) go('world', w.id); else say('Сначала пройди все 10 уровней Мира монстров!'); });
     });
-    button('Город и школа', 64, 616, 568, 70, () => go('city'), 'pink', 28);
-    button('Новогодний город', 648, 616, 568, 70, () => go('newyear'), 'green', 28);
+    button('Город и школа', 64, 616, 368, 70, () => go('city'), 'pink', 26);
+    button('Новогодний город', 456, 616, 368, 70, () => go('newyear'), 'green', 26);
+    button('Волшебные маркеры', 848, 616, 368, 70, () => go('studio'), 'purple', 26);
   },
   key(code) { if (code === 'Escape') go('menu'); },
 };
@@ -215,14 +216,15 @@ SCENES.collection = {
   update(dt) { music(dt, 'menu'); },
   draw() {
     darkBg(); plaque('Инвентарь', 'Твои вещи и коллекции'); backButton(() => go('menu')); coinBadge();
-    ['Одежда', 'Фигурки Pop', 'Подарки', 'Звёзды'].forEach((t, i) => { const x = 200 + i * 225; rr(x, 140, 205, 54, 12, colTab === i ? '#ff8cc6' : 'rgba(36,40,92,0.9)', '#ffffff', 3); text(t, x + 102, 167, 22, '#ffffff', 'center'); hotspot([x, 140, 205, 54], () => { colTab = i; SFX.click(); }); });
+    ['Одежда', 'Фигурки Pop', 'Подарки', 'Звёзды', 'Рисунки'].forEach((t, i) => { const x = 80 + i * 226; rr(x, 140, 206, 54, 12, colTab === i ? '#ff8cc6' : 'rgba(36,40,92,0.9)', '#ffffff', 3); text(t, x + 103, 167, 22, '#ffffff', 'center'); hotspot([x, 140, 206, 54], () => { colTab = i; SFX.click(); }); });
     panel(60, 214, 1160, 470);
-    const small = colTab === 2, cols = small ? 6 : 5, cw = small ? 180 : 204, ch = small ? 196 : 196, gx = small ? 12 : 22;
+    const small = colTab === 2 || colTab === 4, cols = small ? 6 : 5, cw = small ? 180 : 204, ch = small ? 196 : 196, gx = small ? 12 : 22;
     const cell = (i, n, drawIt, label, have) => { const x = (small ? 76 : 90) + (i % cols) * (cw + gx), y = (small ? 228 : 236) + Math.floor(i / cols) * (small ? 208 : 220); rr(x, y, cw, ch, 14, have ? '#ffe9c4' : '#2a2445', have ? '#f0a43a' : '#6a6498', 3); if (have) drawIt(x + cw / 2 - 42, y + 20); else text('?', x + cw / 2, y + 80, 64, '#6a6498', 'center'); wrap(have ? label : '???', x + cw / 2, y + 150, cw - 14, 17, have ? OUT : '#8a86a8', 'center', 1.15); };
     if (colTab === 0) { const wear = HEAD_ITEMS.filter(h => h[0] !== 'none').map(([id, label]) => [id, label]).concat([['wings', 'Крылышки феи']]); wear.forEach(([id, label], i) => cell(i, 0, (x, y) => id === 'wings' ? ctx.drawImage(sprite(WINGS, { K: OUT, A: '#bff3ff', a: '#ffc2e0' }, 5), x - 2, y + 20) : id === 'candy' ? ctx.drawImage(giftSprite('candyband', 7), x - 2, y + 30) : girlHead(id, x - 4, y + 10), label, save.owned.includes(id) || (id === 'wings' && save.fairy))); }
     if (colTab === 1) { POP_LIST.forEach(([id, label], i) => cell(i, 0, (x, y) => ctx.drawImage(popFigure(id, 6), x - 4, y), label, save.figures.includes(id))); text('Собрано ' + save.figures.length + ' из ' + POP_LIST.length + '. Коробочки Pop продаются в Ozon.', 640, 660, 19, '#d8d4ff', 'center', 500); }
     if (colTab === 2) { GIFTS.forEach(([id, label, hol], i) => cell(i, 0, (x, y) => ctx.drawImage(giftSprite(id, 6), x - 4, y + 4), label + ' (' + hol + ')', save.gifts.includes(id))); }
     if (colTab === 3) { for (let i = 0; i < 10; i++) { const x = 110 + (i % 5) * 220, y = 250 + Math.floor(i / 5) * 200; ctx.drawImage(save.stars.includes(i + 1) ? ART.secret : ART.starGrey, x + 60, y + 20, 90, 90); text('Уровень ' + (i + 1), x + 105, y + 140, 22, '#ffffff', 'center'); } text('Найдено секретных звёзд: ' + save.stars.length + ' из 10', 640, 660, 20, '#ffd23f', 'center'); }
+    if (colTab === 4) { save.drawings.forEach((d, i) => cell(i, 0, (x, y) => { const s = mkSprite(d.g, 100, !!d.kind); if (s) ctx.drawImage(s.r, Math.round(x + 42 - s.r.width / 2), Math.round(y + 58 - s.r.height / 2)); }, d.kind ? d.name + ' (ожил)' : 'Рисунок', true)); if (!save.drawings.length) text('Рисунков пока нет. Нарисуй их волшебными маркерами!', 640, 420, 24, '#ffffff', 'center'); button('Открыть альбом', 980, 636, 220, 44, () => go('studio', 'album'), 'purple', 20); }
   },
   key(code) { if (code === 'Escape') go('menu'); },
 };
@@ -317,6 +319,7 @@ SCENES.world = {
     }
     const legs = !P.ground ? 'jump' : P.vx ? (Math.floor(P.walk) % 2 ? 'walkA' : 'walkB') : 'idle';
     drawGirl(P.x, P.y, P.face, legs, false, save.look, save.fairy, false);
+    drawBuddy(P);
     backButton(() => go('map')); coinBadge();
     plaque(WS.w.name, 'Подойди к жителю и нажми на него или на пробел');
     controls(true);
