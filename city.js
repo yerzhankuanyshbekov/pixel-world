@@ -84,15 +84,15 @@ function drawCity(P) {
 
 // здания: x — где вход (в пикселях игры)
 const BUILDINGS = [
-  { id: 'home', name: 'Мой дом', x: 200, sign: 220, act: () => say('Дом, милый дом! Во дворе обычный бассейн — можно плавать.') },
-  { id: 'park', name: 'Городской парк', x: 1000, sign: 1000, act: () => say('Городской парк: деревья, фонтан и скамейки. Гладь собачек!') },
-  { id: 'hospital', name: 'Больница', x: 1640, sign: 1640, act: () => say('Больница: врачи всегда помогут. Все здоровы!') },
+  { id: 'home', name: 'Мой дом', x: 200, sign: 220, act: () => go('room', 'home') },
+  { id: 'park', name: 'Городской парк', x: 1000, sign: 1000, act: () => go('room', 'park') },
+  { id: 'hospital', name: 'Больница', x: 1640, sign: 1640, act: () => go('room', 'hospital') },
   { id: 'school', name: 'Школа', x: 2380, sign: 2380, act: () => go('school') },
   { id: 'wb', name: 'Wildberries', x: 2990, sign: 2990, act: () => { shopTab = 'wb'; go('shop'); } },
   { id: 'ozon', name: 'Ozon', x: 3212, sign: 3212, act: () => { shopTab = 'ozon'; go('shop'); } },
   { id: 'spa', name: 'Спа и красота', x: 3570, sign: 3570, act: () => go('beauty', 'spa') },
-  { id: 'temple', name: 'Храм', x: 4280, sign: 4280, act: () => say('Большой красивый храм. Здесь тихо и спокойно.') },
-  { id: 'river', name: 'Река', x: 4980, sign: 4980, act: () => say('Река! Мы идём по мосту. Смотри, рыбки!') },
+  { id: 'temple', name: 'Храм', x: 4280, sign: 4280, act: () => go('room', 'temple') },
+  { id: 'river', name: 'Река', x: 4980, sign: 4980, act: () => go('room', 'river') },
   { id: 'aqua', name: 'Аквапарк', x: 5580, sign: 5580, act: () => go('mini', 'aqua') },
   { id: 'volley', name: 'Волейбол', x: 6190, sign: 6190, act: () => go('mini', 'volley') },
 ];
@@ -110,7 +110,7 @@ function burstCity(x, y, cols) { if (!CS) return; for (let i = 0; i < 16; i++) {
 SCENES.city = {
   enter(arg) {
     if (!bgCache.city) bgCache.city = makeBg(drawCity, 1600);
-    const startX = arg === 'school' ? 2380 : arg === 'aqua' ? 5580 : arg === 'volley' ? 6190 : arg === 'shop' ? 3100 : arg === 'spa' ? 3570 : 300;
+    const bld = BUILDINGS.find(b => b.id === arg), startX = bld ? bld.x : arg === 'shop' ? 3100 : 300;
     CS = { P: { x: startX, y: FLOOR, vy: 0, face: 1, ground: true, walk: 0, vx: 0 }, cam: 0, parts: [],
       people: CITY_PEOPLE.map(p => ({ ...p, home: p.x, t: Math.random() * 6, bubble: 0, hearts: 0 })),
       animals: [{ sid: 'dog', x: 900, home: 900, t: 0 }, { sid: 'dog2', x: 1240, home: 1240, t: 2 }, { sid: 'butterfly', x: 1050, home: 1050, t: 1, fly: true }, { sid: 'cat2', x: 330, home: 330, t: 3 }].map(a => ({ ...a, bubble: 0, hearts: 0 })),

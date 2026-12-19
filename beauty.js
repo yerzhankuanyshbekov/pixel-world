@@ -23,7 +23,7 @@ function bIcon(id, px) { const k = id + px; if (!bImg[k]) { const [r, p] = B_ART
 function bottleIcon(pf, px) { const k = 'p_' + pf[0] + px; if (!bImg[k]) bImg[k] = sprite(BOTTLE, { K: OUT, C: '#ffd23f', L: pf[3], W: '#ffffff', D: pf[3] }, px); return bImg[k]; }
 const bOwned = id => save.owned.includes(id);
 let BS = null;
-const bBack = () => BS.from === 'spa' ? go('city', 'spa') : go(BS.from);
+const bBack = () => BS.from === 'spa' ? go('city', 'spa') : BS.from === 'home' ? go('room', 'home') : go(BS.from);
 function bBuy(id, price, then) {
   if (bOwned(id)) return then();
   if (save.coins < price) { say('Не хватает монет. Собирай их на уровнях и в мирах!'); return; }

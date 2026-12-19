@@ -116,7 +116,7 @@ const HEAD_ITEMS = [['none', 'Ничего', 0], ['crown', 'Корона', 0], [
 SCENES.wardrobe = {
   update(dt) { music(dt, 'castle'); },
   draw() {
-    darkBg(); plaque('Гардероб', isBoy() ? 'Создай своего героя' : 'Создай свою героиню'); backButton(() => go('menu')); coinBadge();
+    darkBg(); plaque('Гардероб', isBoy() ? 'Создай своего героя' : 'Создай свою героиню'); backButton(() => { if (ROOM_BACK) { const r = ROOM_BACK; ROOM_BACK = null; go('room', r); } else go('menu'); }); coinBadge();
     button('Туалетный столик', 180, 18, 250, 54, () => go('beauty', 'wardrobe'), 'pink', 22);
     panel(40, 140, 380, 540);
     rr(80, 170, 300, 400, 150, '#cfeaff', '#ffd23f', 8);
@@ -147,7 +147,7 @@ SCENES.wardrobe = {
     const hasWings = save.owned.includes('wings') || save.fairy;
     row('Крылышки', [{ label: 'Нет', w: 100 }, { label: 'Есть', w: 100, locked: !hasWings }], L0.wings ? 1 : 0, (i, it) => { if (it.locked) { say('Крылышки феи продаются в Wildberries!'); return; } L0.wings = !!i; persist(); SFX.click(); });
   },
-  key(code) { if (code === 'Escape') go('menu'); },
+  key(code) { if (code === 'Escape') { if (ROOM_BACK) { const r = ROOM_BACK; ROOM_BACK = null; go('room', r); } else go('menu'); } },
 };
 
 // ================== МАГАЗИНЫ: WILDBERRIES И OZON ==================
