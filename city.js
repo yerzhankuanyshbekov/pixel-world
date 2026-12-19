@@ -90,7 +90,7 @@ const BUILDINGS = [
   { id: 'school', name: 'Школа', x: 2380, sign: 2380, act: () => go('school') },
   { id: 'wb', name: 'Wildberries', x: 2990, sign: 2990, act: () => { shopTab = 'wb'; go('shop'); } },
   { id: 'ozon', name: 'Ozon', x: 3212, sign: 3212, act: () => { shopTab = 'ozon'; go('shop'); } },
-  { id: 'spa', name: 'Спа', x: 3570, sign: 3570, act: () => { say('Спа: отдыхаем и расслабляемся!'); burstCity(3570, 420, ['#c8b0ff', '#ffffff']); } },
+  { id: 'spa', name: 'Спа и красота', x: 3570, sign: 3570, act: () => go('beauty', 'spa') },
   { id: 'temple', name: 'Храм', x: 4280, sign: 4280, act: () => say('Большой красивый храм. Здесь тихо и спокойно.') },
   { id: 'river', name: 'Река', x: 4980, sign: 4980, act: () => say('Река! Мы идём по мосту. Смотри, рыбки!') },
   { id: 'aqua', name: 'Аквапарк', x: 5580, sign: 5580, act: () => go('mini', 'aqua') },
@@ -110,7 +110,7 @@ function burstCity(x, y, cols) { if (!CS) return; for (let i = 0; i < 16; i++) {
 SCENES.city = {
   enter(arg) {
     if (!bgCache.city) bgCache.city = makeBg(drawCity, 1600);
-    const startX = arg === 'school' ? 2380 : arg === 'aqua' ? 5580 : arg === 'volley' ? 6190 : arg === 'shop' ? 3100 : 300;
+    const startX = arg === 'school' ? 2380 : arg === 'aqua' ? 5580 : arg === 'volley' ? 6190 : arg === 'shop' ? 3100 : arg === 'spa' ? 3570 : 300;
     CS = { P: { x: startX, y: FLOOR, vy: 0, face: 1, ground: true, walk: 0, vx: 0 }, cam: 0, parts: [],
       people: CITY_PEOPLE.map(p => ({ ...p, home: p.x, t: Math.random() * 6, bubble: 0, hearts: 0 })),
       animals: [{ sid: 'dog', x: 900, home: 900, t: 0 }, { sid: 'dog2', x: 1240, home: 1240, t: 2 }, { sid: 'butterfly', x: 1050, home: 1050, t: 1, fly: true }, { sid: 'cat2', x: 330, home: 330, t: 3 }].map(a => ({ ...a, bubble: 0, hearts: 0 })),

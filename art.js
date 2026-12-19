@@ -7,6 +7,20 @@ const TOPS = [['#ffffff', 'Белая'], ['#ff8cc6', 'Розовая'], ['#5ab8f
 const SKIRTS = [['#ff8cc6', '#e0559a', 'Розовая'], ['#9a7ae8', '#6a4ab8', 'Сиреневая'], ['#5ab8ff', '#2a88d0', 'Голубая'], ['#ff5c5c', '#c43a3a', 'Красная'], ['#2a1f3e', '#150f22', 'Чёрная'], ['#ffffff', '#d8d0e8', 'Белая']];
 const SHOES = [['#ff5c9a', 'Розовые'], ['#ffffff', 'Белые'], ['#2a1f3e', 'Чёрные'], ['#9a7ae8', 'Сиреневые'], ['#e8302c', 'Красные']];
 
+// --- красота: косметика, тональный крем, украшения, духи ---
+const BEAUTY = {
+  lips: ['#ff5c9a', '#e8302c', '#ffb0c8', '#b8386e', '#ff8a5a'],
+  shadow: ['#c890ff', '#5ab8ff', '#ff8cc6', '#7ad86e', '#ffd23f'],
+  blush: ['#ff9eb8', '#ffb08a', '#ff6f8f'],
+  tone: [['Натуральный', '#ffdcc6', '#f2b89e'], ['Светлый', '#ffeadf', '#f6c9b2'], ['Персиковый', '#ffd2b4', '#eba98a'], ['Золотистый', '#f2c29a', '#d69c74'], ['Шоколадный', '#c98e64', '#a66c46']],
+  earrings: ['#ffd23f', '#ffffff', '#ff5c9a', '#5ab8ff'],
+  necklace: ['#ffd23f', '#fff6e8', '#ff5c9a', '#b98cff'],
+  bracelet: ['#ffd23f', '#c9c5e6', '#7ad86e', '#ff8cc6'],
+};
+const PERFUMES = [['rose', 'Розовый сад', 15, '#ff8cc6', 'flower'], ['vanilla', 'Ванильное облачко', 15, '#ffe9a0', 'cloud'], ['sea', 'Морской бриз', 20, '#5ab8ff', 'bubble'], ['berry', 'Клубничка', 20, '#ff4f6a', 'heart'], ['night', 'Волшебная ночь', 25, '#b98cff', 'star']];
+const WAND = ['..K..', '.KYK.', 'KYWYK', '.KYK.', '..K..', '..G..', '..G..', '..G..', '..G..'];
+const SCENT = { flower: ['.X.', 'XoX', '.X.'], heart: ['X.X', 'XXX', '.X.'], bubble: ['.X.', 'X.X', '.X.'], star: ['.X.', 'XXX', '.X.'], cloud: ['.XX.', 'XXXX'] };
+function scentShape(type, x, y, c, s) { (SCENT[type] || SCENT.star).forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '.') return; ctx.fillStyle = ch === 'o' ? '#ffffff' : c; ctx.fillRect(Math.round(x + i * s), Math.round(y + j * s), s, s); })); }
 const HEADS = {
   crown: ['.........Y..YY..Y.........', '.........YY.YY.YY.........', '.........YYYRRYYY.........', '.......KKyyyyyyyyKK.......'],
   none: ['..........................', '..........................', '..........................', '.......KKHHHHHHHHKK.......'],
@@ -45,11 +59,19 @@ const girlCache = new Map();
 function lookPal(look) {
   const h = HAIRS[look.hair] || HAIRS[0], sk = SKIRTS[look.skirt] || SKIRTS[0];
   return { K: OUT, Y: '#ffd23f', y: '#e9a21f', R: '#ff5c9a', H: h[0], h: h[1], d: h[2], S: '#ffdcc6', s: '#f2b89e', E: '#3a2a6a', e: '#7d6be0', w: '#ffffff', W: '#ffffff', P: '#ff9eb8',
-    T: (TOPS[look.top] || TOPS[0])[0], B: sk[0], b: sk[1], O: (SHOES[look.shoes] || SHOES[0])[0], F: '#ff8cc6', L: '#4ccf6a', C: '#ff9f43', o: '#ffd23f', G: '#ff8cc6', Q: '#ffffff', A: '#bff3ff', a: '#ffc2e0' };
+    T: (TOPS[look.top] || TOPS[0])[0], B: sk[0], b: sk[1], O: (SHOES[look.shoes] || SHOES[0])[0], F: '#ff8cc6', L: '#4ccf6a', C: '#ff9f43', o: '#ffd23f', G: '#ff8cc6', Q: '#ffffff', A: '#bff3ff', a: '#ffc2e0',
+    ...(look.tone >= 0 ? { S: BEAUTY.tone[look.tone][1], s: BEAUTY.tone[look.tone][2] } : {}), ...(look.blush >= 0 ? { P: BEAUTY.blush[look.blush] } : {}),
+    M: BEAUTY.lips[look.lips] || OUT, Z: BEAUTY.shadow[look.shadow] || '#ffdcc6', J: BEAUTY.earrings[look.earrings] || '#ffd23f', N: BEAUTY.necklace[look.necklace] || '#ffd23f', n: look.necklace === 0 ? '#ff5c9a' : '#ffffff', V: BEAUTY.bracelet[look.bracelet] || '#ffd23f' };
 }
 function girlRows(look, legs, gun) {
   const head = HEADS[look.head] || HEADS.none;
   let rows = pad([...head, ...FACE, ...(look.style === 'short' ? BODY_SHORT : BODY_LONG), ...SKIRT, ...LEGS[legs]], GW);
+  const put = (y, xs, ch) => { const a = [...rows[y]]; for (const x of xs) a[x] = ch; rows[y] = a.join(''); };
+  if (look.shadow >= 0) put(12, [7, 8, 9, 16, 17, 18], 'Z');
+  if (look.lips >= 0) put(17, [12, 13], 'M');
+  if (look.earrings >= 0) { put(17, [4, 21], 'J'); put(18, [4, 21], 'J'); }
+  if (look.necklace >= 0) { put(21, [9, 10, 11, 12, 13, 14, 15, 16], 'N'); put(22, [12, 13], 'n'); }
+  if (look.bracelet >= 0) put(26, [5, 20], 'V');
   if (gun) rows = rows.map((r, y) => { const b = BLASTER[y - 25]; if (!b) return r; const a = [...r]; [...b].forEach((ch, i) => { if (ch !== '.') a[19 + i] = ch; }); return a.join(''); });
   return rows;
 }
@@ -61,12 +83,18 @@ function girl(look, legs = 'idle', gun = false, fairy = false) {
   const pal = lookPal(look);
   if (fairy || look.wings) g.drawImage(sprite(WINGS, { K: OUT, A: '#bff3ff', a: '#ffc2e0' }, GPX), 4 * GPX, 17 * GPX);
   g.drawImage(sprite(girlRows(look, legs, gun), pal, GPX), 0, 0);
+  if (look.wand && !gun) g.drawImage(sprite(WAND, { K: OUT, Y: '#ffd23f', W: '#ffffff', G: '#ff8cc6' }, GPX), 19 * GPX, 18 * GPX);
   const f = { r: c, l: mirror(c) }; girlCache.set(key, f); return f;
 }
 function drawGirl(x, feetY, face, legs, gun, look, fairy, blink) {
   if (blink) return;
+  const rb = ['#ff5a6a', '#ffa14a', '#ffe066', '#6ad66a', '#5ab8ff', '#c07aff'];
+  if (look.aura) for (let k = 0; k < 10; k++) { const a = T * 1.4 + k * 0.628, s = (Math.floor(T * 6) + k) % 3 ? 3 : 5; ctx.fillStyle = rb[k % 6]; ctx.fillRect(Math.round(x + Math.cos(a) * 72 - s), Math.round(feetY - 95 + Math.sin(a) * 100 - 1), s * 2, 3); ctx.fillRect(Math.round(x + Math.cos(a) * 72 - 1), Math.round(feetY - 95 + Math.sin(a) * 100 - s), 3, s * 2); }
   const f = girl(look, legs, gun, fairy);
   ctx.drawImage(face > 0 ? f.r : f.l, Math.round(x - (face > 0 ? 12.5 : 18.5) * GPX), Math.round(feetY - 190));
+  const pf = look.perfume && PERFUMES.find(p => p[0] === look.perfume);
+  if (pf) for (let k = 0; k < 5; k++) { const u = (T * 0.45 + k / 5) % 1; ctx.globalAlpha = 1 - u; scentShape(pf[4], x - face * 34 + Math.sin(k * 1.9 + T * 2) * 26, feetY - 110 - u * 110, pf[3], 3); } ctx.globalAlpha = 1;
+  if (look.butterflies) for (let k = 0; k < 2; k++) { const a = T * 1.6 + k * 3.14, s = npcSprite('butterfly', 3); ctx.drawImage(Math.sin(a) > 0 ? s.l : s.r, Math.round(x + Math.cos(a) * 86 - 10), Math.round(feetY - 160 + Math.sin(T * 4 + k) * 22)); }
 }
 
 // ---------- ПРЕДМЕТЫ И ЗНАЧКИ ----------

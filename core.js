@@ -25,7 +25,8 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 // --- сохранение ---
 const SAVE_KEY = 'pixel-world-save-v1';
 const DEFAULT_SAVE = { levels: 0, age: 8, coins: 0, sound: true, fairy: false, chapterDone: false,
-  look: { style: 'long', hair: 0, top: 0, skirt: 0, shoes: 0, head: 'crown', wings: false },
+  look: { style: 'long', hair: 0, top: 0, skirt: 0, shoes: 0, head: 'crown', wings: false,
+    lips: -1, shadow: -1, blush: -1, tone: -1, earrings: -1, necklace: -1, bracelet: -1, wand: false, aura: false, butterflies: false, perfume: null },
   owned: ['crown'], figures: [], gifts: [], stars: [] };
 const clone = o => JSON.parse(JSON.stringify(o));
 let save = clone(DEFAULT_SAVE);

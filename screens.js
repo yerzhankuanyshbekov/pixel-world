@@ -117,6 +117,7 @@ SCENES.wardrobe = {
   update(dt) { music(dt, 'castle'); },
   draw() {
     darkBg(); plaque('Гардероб', 'Создай свою героиню'); backButton(() => go('menu')); coinBadge();
+    button('Туалетный столик', 180, 18, 250, 54, () => go('beauty', 'wardrobe'), 'pink', 22);
     panel(40, 140, 380, 540);
     rr(80, 170, 300, 400, 150, '#cfeaff', '#ffd23f', 8);
     const f = girl(save.look, 'idle', false, save.fairy).r; ctx.drawImage(f, 230 - 12.5 * GPX * 1.5 - 4, 540 - 190 * 1.5, f.width * 1.5, f.height * 1.5);
