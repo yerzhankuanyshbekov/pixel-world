@@ -94,16 +94,17 @@ SCENES.map = {
     darkBg(); plaque('Карта миров', worldsOpen() ? 'Все миры открыты — путешествуй!' : 'Пройди 10 уровней Мира монстров, чтобы открыть все миры');
     backButton(() => go('menu')); coinBadge();
     WORLDS.forEach((w, i) => {
-      const x = 64 + (i % 3) * 392, y = 150 + Math.floor(i / 3) * 172, open = i === 0 || worldsOpen();
-      rr(x, y, 368, 150, 16, open ? 'rgba(74, 47, 138, 0.96)' : 'rgba(30, 28, 62, 0.92)', open ? '#ffd23f' : '#6a6498', 4);
+      const x = 64 + (i % 3) * 392, y = 134 + Math.floor(i / 3) * 158, open = i === 0 || worldsOpen();
+      rr(x, y, 368, 146, 16, open ? 'rgba(74, 47, 138, 0.96)' : 'rgba(30, 28, 62, 0.92)', open ? '#ffd23f' : '#6a6498', 4);
       rr(x + 16, y + 16, 118, 118, 12, open ? '#ffe9c4' : '#2a2445', '#ffffff', 3);
       const ic = w.icon(); const sc = Math.min(100 / ic.width, 100 / ic.height, 1.6);
       ctx.globalAlpha = open ? 1 : 0.35; ctx.drawImage(ic, x + 75 - ic.width * sc / 2, y + 75 - ic.height * sc / 2, ic.width * sc, ic.height * sc); ctx.globalAlpha = 1;
       text(w.name, x + 150, y + 46, 25, '#ffffff'); text(w.sub, x + 150, y + 80, 19, '#d8d4ff', 'left', 500);
       if (open) { rr(x + 150, y + 100, 130, 36, 10, '#4ccf6a', '#ffffff', 3); text(i === 0 ? 'Играть' : 'Войти', x + 215, y + 118, 20, '#ffffff', 'center'); }
       else { ctx.drawImage(ART.lock, x + 150, y + 96); text('Закрыто', x + 200, y + 118, 20, '#ffd23f'); }
-      hotspot([x, y, 368, 150], () => { if (i === 0) go('levels'); else if (open) go('world', w.id); else say('Сначала пройди все 10 уровней Мира монстров!'); });
+      hotspot([x, y, 368, 146], () => { if (i === 0) go('levels'); else if (open) go('world', w.id); else say('Сначала пройди все 10 уровней Мира монстров!'); });
     });
+    button('Город и школа — гулять по улице', 64, 616, 1152, 70, () => go('city'), 'pink', 28);
   },
   key(code) { if (code === 'Escape') go('menu'); },
 };
