@@ -177,9 +177,13 @@ const GIFT_ART = {
   flag: [['K...........', 'KBBBBBBBBBBB', 'KBBBBYYBBBBB', 'KYBBYYYYBBBB', 'KYBBYYYYBBBB', 'KYBBBYYBBBBB', 'KBBBYBBYBBBB', 'KBBBBBBBBBBB', 'K...........', 'K...........', 'K...........'], { K: '#5a3a1a', B: '#2ab0e0', Y: '#ffd23f' }],
   candyband: [['............', '.C..C..C..C.', 'CoC.CoC.CoC.', '.C..C..C..C.', 'KKKKKKKKKKKK', 'KPPPPPPPPPPK', 'KKKKKKKKKKKK'], { K: OUT, C: '#ff9f43', o: '#ffd23f', P: '#2a1f3e' }],
   dress: [['...KK..KK...', '...KPKKPK...', '....KPPK....', '...KPPPPK...', '...KPWWPK...', '..KPPPPPPK..', '..KPPPPPPK..', '.KPPWPPWPPK.', '.KPPPPPPPPK.', 'KPPPPPPPPPPK', 'KKKKKKKKKKKK'], { K: OUT, P: '#ff8cc6', W: '#ffffff' }],
+  ornament: [['....KK....', '...KYYK...', '..KKKKKK..', '.KRRRRRRK.', 'KRRWRRRRRK', 'KRWRRRRRRK', 'KRRRRRRRRK', 'KRRRRRRRRK', '.KRRRRRRK.', '..KKKKKK..'], { K: OUT, Y: '#ffd23f', R: '#e8302c', W: '#ffffff' }],
+  deer: [['.K.K..K.K.', '..KK..KK..', '...KBBK...', '..KBBBBK..', '..KBKBKB..', '..KBBBBK..', '...KRRK...', '..KBBBBK..', '.KBBBBBBK.', '.KBBBBBBKK', '.KBK..KBK.', '.KK....KK.'], { K: OUT, B: '#a86e3e', R: '#e8302c' }],
+  treestar: [['....K....', '...KYK...', 'KKKKYKKKK', 'KYYYYYYYK', '.KYYWYYK.', '..KYYYK..', '.KYYKYYK.', '.KYK.KYK.', '.KK...KK.'], { K: '#8a5a10', Y: '#ffd23f', W: '#fff6c2' }],
+  candycane: [['..KKKK..', '.KRWRWK.', 'KWK..KRK', 'KRK..KWK', '.K...KRK', '.....KWK', '.....KRK', '.....KWK', '.....KRK', '.....KKK'], { K: OUT, R: '#e8302c', W: '#ffffff' }],
   bmw: [['....KKKKK.....', '...KWBBBWK....', '..KBBBBBBBKKK.', '.KBBBBBBBBBBBK', 'KBWBBBBBBBBBYK', 'KBBBBBBBBBBBBK', 'KKGGKKKKKGGKK.', '..KGGK...KGGK.', '...KK.....KK..'], { K: OUT, B: '#2a6ad6', W: '#bfe3ff', Y: '#ffe066', G: '#4a4466' }],
 };
-const GIFTS = [['snowman', 'Снеговик', 'Новый год'], ['airan', 'Стаканчик айрана', 'Наурыз'], ['flag', 'Флаг Казахстана', 'День независимости, 16 декабря'], ['candyband', 'Ободок с конфетами', 'Хэллоуин'], ['dress', 'Праздничное платье', '8 марта'], ['bmw', 'Игрушечная BMW', 'День мальчиков']];
+const GIFTS = [['snowman', 'Снеговик', 'Новый год'], ['ornament', 'Ёлочный шар', 'Новый год'], ['deer', 'Олень', 'Новый год'], ['treestar', 'Звезда на ёлку', 'Новый год'], ['candycane', 'Леденец', 'Новый год'], ['airan', 'Стаканчик айрана', 'Наурыз'], ['flag', 'Флаг Казахстана', 'День независимости, 16 декабря'], ['candyband', 'Ободок с конфетами', 'Хэллоуин'], ['dress', 'Праздничное платье', '8 марта'], ['bmw', 'Игрушечная BMW', 'День мальчиков']];
 const giftImg = new Map();
 function giftSprite(id, px = 5) { const k = id + px; if (!giftImg.has(k)) { const [r, p] = GIFT_ART[id]; giftImg.set(k, sprite(r, p, px)); } return giftImg.get(k); }
 // подарок в праздничной упаковке

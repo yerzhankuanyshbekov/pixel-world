@@ -104,7 +104,8 @@ SCENES.map = {
       else { ctx.drawImage(ART.lock, x + 150, y + 96); text('Закрыто', x + 200, y + 118, 20, '#ffd23f'); }
       hotspot([x, y, 368, 146], () => { if (i === 0) go('levels'); else if (open) go('world', w.id); else say('Сначала пройди все 10 уровней Мира монстров!'); });
     });
-    button('Город и школа — гулять по улице', 64, 616, 1152, 70, () => go('city'), 'pink', 28);
+    button('Город и школа', 64, 616, 568, 70, () => go('city'), 'pink', 28);
+    button('Новогодний город', 648, 616, 568, 70, () => go('newyear'), 'green', 28);
   },
   key(code) { if (code === 'Escape') go('menu'); },
 };
@@ -216,7 +217,8 @@ SCENES.collection = {
     darkBg(); plaque('Инвентарь', 'Твои вещи и коллекции'); backButton(() => go('menu')); coinBadge();
     ['Одежда', 'Фигурки Pop', 'Подарки', 'Звёзды'].forEach((t, i) => { const x = 200 + i * 225; rr(x, 140, 205, 54, 12, colTab === i ? '#ff8cc6' : 'rgba(36,40,92,0.9)', '#ffffff', 3); text(t, x + 102, 167, 22, '#ffffff', 'center'); hotspot([x, 140, 205, 54], () => { colTab = i; SFX.click(); }); });
     panel(60, 214, 1160, 470);
-    const cell = (i, n, drawIt, label, have) => { const cols = 5, x = 90 + (i % cols) * 226, y = 236 + Math.floor(i / cols) * 220; rr(x, y, 204, 196, 14, have ? '#ffe9c4' : '#2a2445', have ? '#f0a43a' : '#6a6498', 3); if (have) drawIt(x + 60, y + 20); else text('?', x + 102, y + 80, 64, '#6a6498', 'center'); wrap(have ? label : '???', x + 102, y + 160, 190, 18, have ? OUT : '#8a86a8', 'center', 1.15); };
+    const small = colTab === 2, cols = small ? 6 : 5, cw = small ? 180 : 204, ch = small ? 196 : 196, gx = small ? 12 : 22;
+    const cell = (i, n, drawIt, label, have) => { const x = (small ? 76 : 90) + (i % cols) * (cw + gx), y = (small ? 228 : 236) + Math.floor(i / cols) * (small ? 208 : 220); rr(x, y, cw, ch, 14, have ? '#ffe9c4' : '#2a2445', have ? '#f0a43a' : '#6a6498', 3); if (have) drawIt(x + cw / 2 - 42, y + 20); else text('?', x + cw / 2, y + 80, 64, '#6a6498', 'center'); wrap(have ? label : '???', x + cw / 2, y + 150, cw - 14, 17, have ? OUT : '#8a86a8', 'center', 1.15); };
     if (colTab === 0) { const wear = HEAD_ITEMS.filter(h => h[0] !== 'none').map(([id, label]) => [id, label]).concat([['wings', 'Крылышки феи']]); wear.forEach(([id, label], i) => cell(i, 0, (x, y) => id === 'wings' ? ctx.drawImage(sprite(WINGS, { K: OUT, A: '#bff3ff', a: '#ffc2e0' }, 5), x - 2, y + 20) : id === 'candy' ? ctx.drawImage(giftSprite('candyband', 7), x - 2, y + 30) : girlHead(id, x - 4, y + 10), label, save.owned.includes(id) || (id === 'wings' && save.fairy))); }
     if (colTab === 1) { POP_LIST.forEach(([id, label], i) => cell(i, 0, (x, y) => ctx.drawImage(popFigure(id, 6), x - 4, y), label, save.figures.includes(id))); text('Собрано ' + save.figures.length + ' из ' + POP_LIST.length + '. Коробочки Pop продаются в Ozon.', 640, 660, 19, '#d8d4ff', 'center', 500); }
     if (colTab === 2) { GIFTS.forEach(([id, label, hol], i) => cell(i, 0, (x, y) => ctx.drawImage(giftSprite(id, 6), x - 4, y + 4), label + ' (' + hol + ')', save.gifts.includes(id))); }
