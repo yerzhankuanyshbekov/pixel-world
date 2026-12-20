@@ -42,12 +42,13 @@ SCENES.menu = {
       hotspot(MENUBTN.settings, () => { settingsOpen = true; });
       hotspot(MENUBTN.plus, () => say('Монеты собирай на уровнях и в мирах!'));
     } else {
-      dim(0.55); panel(400, 170, 480, 380);
-      text('Настройки', 640, 222, 36, '#ffffff', 'center', 700, OUT);
+      dim(0.55); panel(400, 140, 480, 450);
+      text('Настройки', 640, 192, 36, '#ffffff', 'center', 700, OUT);
       if (!confirmReset) {
-        button(save.sound ? 'Звук: включён' : 'Звук: выключен', 460, 270, 360, 60, () => { save.sound = !save.sound; persist(); }, save.sound ? 'green' : 'grey');
-        button('Начать главу заново', 460, 346, 360, 60, () => { confirmReset = true; }, 'cream');
-        button('Закрыть', 460, 456, 360, 60, () => { settingsOpen = false; }, 'purple');
+        button(save.sound ? 'Звук: включён' : 'Звук: выключен', 460, 236, 360, 60, () => { save.sound = !save.sound; persist(); }, save.sound ? 'green' : 'grey');
+        button('Начать главу заново', 460, 312, 360, 60, () => { confirmReset = true; }, 'cream');
+        button('Смотреть вступление', 460, 388, 360, 60, () => { settingsOpen = false; go('intro'); }, 'pink');
+        button('Закрыть', 460, 496, 360, 60, () => { settingsOpen = false; }, 'purple');
       } else {
         wrap('Начать заново? Уровни и возраст сбросятся, а монеты, одежда, коллекция и открытые миры останутся.', 640, 280, 400, 21, '#ffffff', 'center', 1.3, 500);
         button('Да, заново', 450, 420, 180, 60, () => { restartChapter(); confirmReset = false; settingsOpen = false; say('Глава начата заново. Тебе снова 8 лет!'); }, 'pink');
@@ -220,7 +221,7 @@ SCENES.collection = {
   update(dt) { music(dt, 'menu'); },
   draw() {
     darkBg(); plaque('Инвентарь', 'Твои вещи и коллекции'); backButton(() => go('menu')); coinBadge();
-    ['Одежда', 'Фигурки Pop', 'Подарки', 'Звёзды', 'Рисунки'].forEach((t, i) => { const x = 80 + i * 226; rr(x, 140, 206, 54, 12, colTab === i ? '#ff8cc6' : 'rgba(36,40,92,0.9)', '#ffffff', 3); text(t, x + 103, 167, 22, '#ffffff', 'center'); hotspot([x, 140, 206, 54], () => { colTab = i; SFX.click(); }); });
+    ['Одежда', 'Фигурки Pop', 'Подарки', 'Звёзды', 'Рисунки', 'Уход', 'Монеты'].forEach((t, i) => { const x = 64 + i * 165; rr(x, 140, 155, 54, 12, colTab === i ? '#ff8cc6' : 'rgba(36,40,92,0.9)', '#ffffff', 3); text(t, x + 77, 167, 20, '#ffffff', 'center'); hotspot([x, 140, 155, 54], () => { colTab = i; SFX.click(); }); });
     panel(60, 214, 1160, 470);
     const small = colTab === 2 || colTab === 4, cols = small ? 6 : 5, cw = small ? 180 : 204, ch = small ? 196 : 196, gx = small ? 12 : 22;
     const cell = (i, n, drawIt, label, have) => { const x = (small ? 76 : 90) + (i % cols) * (cw + gx), y = (small ? 228 : 236) + Math.floor(i / cols) * (small ? 208 : 220); rr(x, y, cw, ch, 14, have ? '#ffe9c4' : '#2a2445', have ? '#f0a43a' : '#6a6498', 3); if (have) drawIt(x + cw / 2 - 42, y + 20); else text('?', x + cw / 2, y + 80, 64, '#6a6498', 'center'); wrap(have ? label : '???', x + cw / 2, y + 150, cw - 14, 17, have ? OUT : '#8a86a8', 'center', 1.15); };
@@ -234,6 +235,8 @@ SCENES.collection = {
     }
     if (colTab === 3) { for (let i = 0; i < 10; i++) { const x = 110 + (i % 5) * 220, y = 250 + Math.floor(i / 5) * 200; ctx.drawImage(save.stars.includes(i + 1) ? ART.secret : ART.starGrey, x + 60, y + 20, 90, 90); text('Уровень ' + (i + 1), x + 105, y + 140, 22, '#ffffff', 'center'); } text('Найдено секретных звёзд: ' + save.stars.length + ' из 10', 640, 660, 20, '#ffd23f', 'center'); }
     if (colTab === 4) { save.drawings.forEach((d, i) => cell(i, 0, (x, y) => { const s = mkSprite(d.g, 100, !!d.kind); if (s) ctx.drawImage(s.r, Math.round(x + 42 - s.r.width / 2), Math.round(y + 58 - s.r.height / 2)); }, d.kind ? d.name + ' (ожил)' : 'Рисунок', true)); if (!save.drawings.length) text('Рисунков пока нет. Нарисуй их волшебными маркерами!', 640, 420, 24, '#ffffff', 'center'); button('Открыть альбом', 980, 636, 220, 44, () => go('studio', 'album'), 'purple', 20); }
+    if (colTab === 5) { CARE.forEach((c, i) => { const own = save.owned.includes('c_' + c[0]), v = careVar(c); cell(i, 0, (x, y) => { const im = careIcon(c, v, 7); ctx.drawImage(im, Math.round(x + 42 - im.width / 2), Math.round(y + 58 - im.height / 2)); }, c[1] + ' · ' + c[4][v][0], own); }); text('Средства ухода продаются у туалетного столика: дома и в «Спа и красота».', 640, 660, 19, '#d8d4ff', 'center', 500); }
+    if (colTab === 6) COIN_KINDS.forEach(([k, name, img, where], i) => { const x = 80 + (i % 2) * 570, y = 232 + Math.floor(i / 2) * 222; rr(x, y, 550, 206, 16, '#ffe9c4', '#f0a43a', 3); ctx.drawImage(img(), x + 24, y + 40, 112, 112); text(name, x + 160, y + 52, 26, OUT); text(String(save[k]), x + 160, y + 102, 42, '#7a3fd0', 'left', 700); wrap(where, x + 160, y + 150, 370, 17, '#5a4a7a', 'left', 1.2, 700); });
   },
   key(code) { if (code === 'Escape') go('menu'); },
 };

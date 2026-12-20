@@ -5,7 +5,27 @@ const BEAUTY_ITEMS = {
   earrings: ['Серёжки', 20], necklace: ['Ожерелье', 25], bracelet: ['Браслет', 15],
   wand: ['Волшебная палочка', 40], aura: ['Радужное сияние', 50], butterflies: ['Бабочки-спутницы', 45],
 };
-const BEAUTY_TABS = ['Духи', 'Косметика', 'Тональный крем', 'Украшения', 'Волшебные вещи'];
+const BEAUTY_TABS = ['Духи', 'Косметика', 'Тональный крем', 'Украшения', 'Волшебные вещи', 'Уход'];
+// ---------- уход за телом: у каждого средства своя упаковка и три оформления на выбор ----------
+// [id, название, цена, вид упаковки, [[оформление, цвет], ...], что происходит после нанесения]
+const CARE = [
+  ['lipbalm', 'Бальзам для губ', 8, 'stick', [['Клубника', '#ff5c7a'], ['Ваниль', '#ffe9c4'], ['Мята', '#7ad8b0']], 'Губки мягкие и блестят!'],
+  ['face', 'Крем для лица', 12, 'jar', [['Роза', '#ffb0d0'], ['Огурчик', '#a8e08a'], ['Ромашка', '#fff0a0']], 'Кожа сияет и дышит!'],
+  ['hands', 'Крем для рук', 10, 'tube', [['Лаванда', '#c8a8ff'], ['Кокос', '#ffffff'], ['Персик', '#ffb88a']], 'Ручки мягкие-мягкие!'],
+  ['lotion', 'Лосьон для тела', 15, 'pump', [['Молоко и мёд', '#ffe6a0'], ['Морской бриз', '#8ad0ff'], ['Арбуз', '#ff8a9a']], 'Лосьон впитался — кожа гладкая!'],
+  ['foam', 'Пена для ванны', 12, 'round', [['Жвачка', '#ff8cc6'], ['Черника', '#8a8aff'], ['Лимон', '#ffe066']], 'Пенная ванна! Буль-буль!'],
+  ['sun', 'Солнцезащитный крем', 14, 'sun', [['Апельсин', '#ffa14a'], ['Ананас', '#ffd23f'], ['Голубой', '#5ab8ff']], 'Теперь солнышко не страшно!'],
+];
+const CARE_ART = {
+  stick: ['..KKK..', '..KLK..', '..KLK..', '.KKKKK.', '.KCCCK.', '.KCWCK.', '.KCCCK.', '.KCCCK.', '.KCCCK.', '.KKKKK.'],
+  jar: ['.KKKKKKKK.', 'KCCCCCCCCK', 'KKKKKKKKKK', 'KWLLLLLLLK', 'KWLLHHLLLK', 'KLLHLLHLLK', 'KLLLHHLLLK', 'KLLLLLLLLK', '.KKKKKKKK.'],
+  tube: ['..KKK...', '..KCK...', '.KKKKK..', 'KLLLLLK.', 'KLWLLLK.', 'KLWHHLK.', 'KLLHHLK.', 'KLLLLLK.', 'KLLLLLK.', '.KLLLK..', '.KKKKK..'],
+  pump: ['.KKKK...', '.KCCCK..', '...KCK..', '...KCK..', '..KKKKK.', '.KLLLLLK', '.KLWLLLK', '.KLWHLLK', '.KLLHLLK', '.KLLLLLK', '.KLLLLLK', '..KKKKK.'],
+  round: ['.W...W..', 'W.W.W.W.', '.W.KK.W.', '...KCK..', '..KKKKK.', '.KLLLLLK', 'KLWLLLLLK', 'KLWLHLLLK', 'KLLLLLLLK', '.KLLLLLK.', '..KKKKK..'],
+  sun: ['..KKK...', '..KCK...', '.KKKKK..', 'KLLLLLK.', 'KLSSSLK.', 'KSSSSSK.', 'KLSSSLK.', 'KLLLLLK.', 'KLWLLLK.', '.KLLLK..', '.KKKKK..'],
+};
+function careIcon(c, v, px) { const k = 'c_' + c[0] + v + '_' + px; if (!bImg[k]) bImg[k] = sprite(CARE_ART[c[3]], { K: OUT, L: c[4][v][1], C: '#ffd23f', W: '#ffffff', H: '#ff8cc6', S: '#ffd23f' }, px); return bImg[k]; }
+const careVar = c => { const v = save.care && save.care[c[0]]; return Number.isInteger(v) && v >= 0 && v < c[4].length ? v : 0; };
 const B_ART = {
   lips: [['..KK..', '.KMMK.', '.KMMK.', 'KKKKKK', 'KGGGGK', 'KGWGGK', 'KGGGGK', 'KGGGGK', 'KKKKKK'], { K: OUT, M: '#ff5c9a', G: '#ffd23f', W: '#fff6c2' }],
   shadow: [['KKKKKKKKKK', 'KAAKBBKCCK', 'KAAKBBKCCK', 'KKKKKKKKKK', 'KDDKEEKFFK', 'KDDKEEKFFK', 'KKKKKKKKKK'], { K: OUT, A: '#c890ff', B: '#5ab8ff', C: '#ff8cc6', D: '#7ad86e', E: '#ffd23f', F: '#ff8a5a' }],
@@ -37,7 +57,7 @@ SCENES.beauty = {
   update(dt) { music(dt, 'unicorns'); for (const p of BS.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; } BS.parts = BS.parts.filter(p => p.t > 0); },
   draw() {
     darkBg(imgMenu, 0.8);
-    plaque('Туалетный столик', 'Духи, косметика и украшения');
+    plaque('Туалетный столик', 'Духи, косметика, уход и украшения');
     backButton(() => bBack()); coinBadge();
     // слева: зеркало, столик и героиня
     panel(24, 136, 420, 566);
@@ -49,15 +69,15 @@ SCENES.beauty = {
     for (const x of [96, 372]) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - 4, 150, 8, 8); }
     // столик с купленными баночками
     rr(52, 418, 364, 34, 10, '#ff8cc6', '#ffffff', 3); ctx.fillStyle = OUT; ctx.fillRect(76, 452, 12, 30); ctx.fillRect(380, 452, 12, 30);
-    const onTable = PERFUMES.filter(p => bOwned('p_' + p[0])).map(p => bottleIcon(p, 3)).concat(['lips', 'shadow', 'blush', 'tone'].filter(id => bOwned('b_' + id)).map(id => bIcon(id, 3)));
+    const onTable = PERFUMES.filter(p => bOwned('p_' + p[0])).map(p => bottleIcon(p, 3)).concat(['lips', 'shadow', 'blush', 'tone'].filter(id => bOwned('b_' + id)).map(id => bIcon(id, 3))).concat(CARE.filter(c => bOwned('c_' + c[0])).map(c => careIcon(c, careVar(c), 3)));
     onTable.slice(0, 9).forEach((im, i) => ctx.drawImage(im, 66 + i * 38, 420 - im.height));
     drawGirl(234, 688, 1, 'idle', false, save.look, save.fairy, false);
     for (const p of BS.parts) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 6, 6); }
     // справа: вкладки
     let tx = 460;
-    BEAUTY_TABS.forEach((t, i) => { ctx.font = `700 19px ${FONT}`; const w = ctx.measureText(t).width + 26; const on = BS.tab === i; rr(tx, 136, w, 50, 12, on ? '#ff8cc6' : 'rgba(36,40,92,0.92)', '#ffffff', 3); text(t, tx + w / 2, 161, 19, '#ffffff', 'center'); hotspot([tx, 136, w, 50], () => { BS.tab = i; }); tx += w + 8; });
+    BEAUTY_TABS.forEach((t, i) => { ctx.font = `700 19px ${FONT}`; const w = ctx.measureText(t).width + 20; const on = BS.tab === i; rr(tx, 136, w, 50, 12, on ? '#ff8cc6' : 'rgba(36,40,92,0.92)', '#ffffff', 3); text(t, tx + w / 2, 161, 19, '#ffffff', 'center'); hotspot([tx, 136, w, 50], () => { BS.tab = i; }); tx += w + 6; });
     panel(460, 198, 796, 504);
-    [bPerfume, bCosmetics, bTone, bJewelry, bMagic][BS.tab]();
+    [bPerfume, bCosmetics, bTone, bJewelry, bMagic, bCare][BS.tab]();
   },
   key(code) { if (code === 'Escape') bBack(); },
 };
@@ -117,4 +137,17 @@ function bMagic() {
   });
   rr(482, 490, 752, 190, 16, 'rgba(30, 26, 70, 0.95)', '#6a6498', 3);
   wrap('Палочка появляется в руке у героини. Сияние кружится вокруг неё радугой, а бабочки летают рядом. Можно надеть всё сразу!', 858, 540, 700, 22, '#ffffff', 'center', 1.35);
+}
+// вкладка «Уход»: бальзамы, кремы, лосьоны; купленное можно нанести и сменить оформление упаковки
+function bCare() {
+  text('Средства ухода: выбери упаковку и нанеси — кожа скажет спасибо!', 856, 222, 18, '#ffe9c4', 'center');
+  CARE.forEach((c, i) => {
+    const x = 482 + (i % 3) * 256, y = 240 + Math.floor(i / 3) * 236, id = 'c_' + c[0], own = bOwned(id), v = careVar(c);
+    rr(x, y, 240, 228, 16, '#ffe9c4', '#f0a43a', 3);
+    const im = careIcon(c, v, 6); ctx.drawImage(im, x + 120 - im.width / 2, y + 56 - im.height / 2 + Math.sin(T * 2 + i) * 2);
+    if (own) c[4].forEach(([vn, col], k) => { const bx = x + 60 + k * 44, on = k === v; rr(bx, y + 92, 32, 24, 7, col, on ? '#ff4f9a' : '#ffffff', on ? 5 : 2); hotspot([bx - 4, y + 86, 40, 36], () => { save.care = { ...save.care, [c[0]]: k }; persist(); SFX.click(); say(c[1] + ': «' + vn + '»'); }); });
+    wrap(own ? c[1] + ' · ' + c[4][v][0] : c[1], x + 120, y + 138, 224, 19, OUT, 'center', 1.15);
+    if (!own) { button('', x + 30, y + 174, 180, 44, () => bBuy(id, c[2], () => { save.care = { ...save.care, [c[0]]: 0 }; persist(); say('Новое средство на столике: ' + c[1] + '!'); }), save.coins >= c[2] ? 'green' : 'grey'); ctx.drawImage(ART.coinS, x + 66, y + 184); text('Купить ' + c[2], x + 136, y + 196, 20, '#ffffff', 'center'); }
+    else button('Нанести', x + 30, y + 174, 180, 44, () => { SFX.magic(); bShine(); say(c[5]); }, 'pink', 22);
+  });
 }

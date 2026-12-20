@@ -24,7 +24,7 @@ function drawCrash() {
 }
 function boot() {
   document.getElementById('wait').remove();
-  go('menu');
+  go(save.introSeen ? 'menu' : 'intro'); // вступление — при первом запуске новой игры
   requestAnimationFrame(frame);
 }
 const loaded = img => img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; });

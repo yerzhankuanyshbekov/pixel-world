@@ -27,7 +27,9 @@ const SAVE_KEY = 'pixel-world-save-v1';
 const DEFAULT_SAVE = { levels: 0, age: 8, coins: 0, sound: true, fairy: false, chapterDone: false, worldsUnlocked: false,
   look: { gender: 'girl', born: 'home', style: 'long', hair: 0, top: 0, skirt: 0, shoes: 0, head: 'crown', wings: false,
     lips: -1, shadow: -1, blush: -1, tone: -1, earrings: -1, necklace: -1, bracelet: -1, wand: false, aura: false, butterflies: false, perfume: null },
-  owned: ['crown', 'cap'], figures: [], gifts: [], stars: [] };
+  owned: ['crown', 'cap'], figures: [], gifts: [], stars: [],
+  // новые виды монет (золотые — это прежние save.coins), уход за телом, лаборатории, тайная комната, вступление
+  silver: 0, rainbow: 0, magic: 0, care: {}, potions: [], sweets: [], silverGot: [], secretFound: false, secretChest: false, introSeen: false };
 const clone = o => JSON.parse(JSON.stringify(o));
 // проверка сохранения: неверные поля заменяются значениями по умолчанию, остальное сохраняется
 function sanitizeSave(s) {
@@ -47,7 +49,9 @@ function sanitizeSave(s) {
     if (dv === null) { if (v !== null && typeof v !== 'string') out.look[k] = null; }
     else if (typeof v !== typeof dv || (typeof v === 'number' && !Number.isFinite(v))) out.look[k] = dv;
   }
-  out.levels = clamp(Math.floor(out.levels), 0, 10); out.age = clamp(Math.floor(out.age), 8, 18); out.coins = Math.max(0, Math.floor(out.coins));
+  out.levels = clamp(Math.floor(out.levels), 0, 10); out.age = clamp(Math.floor(out.age), 8, 18);
+  for (const k of ['coins', 'silver', 'rainbow', 'magic']) out[k] = Math.max(0, Math.floor(out[k]));
+  if (typeof out.silverDay !== 'string') out.silverDay = '';
   if (out.chapterDone || out.levels >= 10) out.worldsUnlocked = true;
   return out;
 }
@@ -55,7 +59,7 @@ let save = clone(DEFAULT_SAVE);
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) {
-    try { save = sanitizeSave(JSON.parse(raw)); }
+    try { const parsed = JSON.parse(raw); save = sanitizeSave(parsed); if (!parsed || typeof parsed.introSeen !== 'boolean') save.introSeen = true; } // кто уже играл — вступление не навязываем, его можно посмотреть из настроек
     catch (e) { try { localStorage.setItem(SAVE_KEY + '-backup', raw); } catch (_) {} } // испорченное сохранение не теряется: копия
   }
 } catch (e) {}
@@ -177,5 +181,8 @@ function plaque(title, sub) {
 function backButton(act) { button('← Назад', 20, 18, 150, 54, act, 'purple', 24); }
 function coinBadge(x = 1080, y = 18) {
   rr(x, y, 180, 54, 14, 'rgba(36, 40, 92, 0.96)', '#a9b4f0', 3);
-  ctx.drawImage(ART.coin, x + 12, y + 11); text(String(save.coins), x + 110, y + 28, 28, '#ffffff', 'center');
+  ctx.drawImage(ART.coin, x + 12, y + 11); text(String(save.coins), x + 100, y + 28, 28, '#ffffff', 'center');
+  // маленькие монетки справа: есть ли серебряные, радужные и магические
+  [['silver', ART.coinSilver], ['rainbow', ART.coinRainbow], ['magic', ART.coinMagic]].forEach(([k, im], i) => { if (save[k] > 0) ctx.drawImage(im, x + 150, y + 4 + i * 16, 16, 16); });
+  hotspot([x, y, 180, 54], () => say('Золотые ' + save.coins + ' · Серебряные ' + save.silver + ' · Радужные ' + save.rainbow + ' · Магические ' + save.magic));
 }

@@ -1,6 +1,7 @@
 // ===== Пиксельный мир — город и мини-игры (аквапарк, волейбол, перемена) =====
 'use strict';
-const CITY_W = 6400; // ширина города в пикселях (5 экранов)
+const CITY_W = 9600; // ширина города в пикселях (7,5 экрана; последние 2,5 — новая кирпичная улица)
+const CITY_BGW = CITY_W / 4;
 
 // ---------- люди ----------
 const PERSON = ['....KKKKKK....', '...KHHHHHHK...', '..KHHHHHHHHK..', '..KHSSSSSSHK..', '..KSSESSESSK..', '..KSSSSSSSSK..', '..KSSSKKSSSK..', '...KSSSSSSK...', '....KKSSKK....', '...KCCCCCCK...', '..KCCCCCCCCK..', '.KSKCCCCCCKSK.', '.KSKCCCCCCKSK.', '.KSKCCCCCCKSK.', '.KKKCCCCCCKKK.', '...KPPPPPPK...', '...KPPKKPPK...', '...KPPKKPPK...', '...KPPKKPPK...', '...KSSKKSSK...', '..KOOOKKOOOK..', '..KKKKKKKKKK..'];
@@ -24,13 +25,13 @@ const CARS = [['#5ab8ff', '#2a88d0'], ['#ffd23f', '#e09a1a'], ['#4ccf6a', '#2a9a
 function drawCity(P) {
   P.bands([[30, '#4f97f2'], [30, '#64aaf6'], [40, '#7dbcf8'], [80, '#93cbf9']]);
   P.circle(60, 22, 11, '#fff3b0'); P.circle(60, 22, 9, '#ffe066');
-  for (let i = 0; i < 16; i++) P.cloud(40 + i * 100 + (i % 3) * 20, 18 + (i % 4) * 8, 6 + (i % 3) * 2);
-  for (let x = 0; x < 1600; x += 14) { const h = 30 + ((x * 7) % 37); P.rect(x, 147 - h - 10, 12, h + 10, '#a8c8ec'); for (let y = 147 - h - 6; y < 140; y += 6) P.rect(x + 3, y, 2, 2, '#c8e0f8'); }
+  for (let i = 0; i < 24; i++) P.cloud(40 + i * 100 + (i % 3) * 20, 18 + (i % 4) * 8, 6 + (i % 3) * 2);
+  for (let x = 0; x < CITY_BGW; x += 14) { const h = 30 + ((x * 7) % 37); P.rect(x, 147 - h - 10, 12, h + 10, '#a8c8ec'); for (let y = 147 - h - 6; y < 140; y += 6) P.rect(x + 3, y, 2, 2, '#c8e0f8'); }
   P.hills(128, 2, 30, '#8ad8a8');
   // тротуар, дорога, трава
-  P.rect(0, 147, 1600, 1, '#ffffff'); P.rect(0, 148, 1600, 5, '#cfc6bc'); for (let x = 0; x < 1600; x += 8) P.rect(x, 148, 1, 5, '#b8aea4');
-  P.rect(0, 153, 1600, 2, '#8a8a9a'); P.rect(0, 155, 1600, 16, '#4a4a5a'); for (let x = 0; x < 1600; x += 16) P.rect(x, 162, 8, 1, '#ffffff');
-  P.rect(0, 171, 1600, 9, '#5cc864'); P.flowers(0, 1600, 173, 178, 80, ['#ffffff', '#ff8cc6', '#ffe066']);
+  P.rect(0, 147, CITY_BGW, 1, '#ffffff'); P.rect(0, 148, CITY_BGW, 5, '#cfc6bc'); for (let x = 0; x < CITY_BGW; x += 8) P.rect(x, 148, 1, 5, '#b8aea4');
+  P.rect(0, 153, CITY_BGW, 2, '#8a8a9a'); P.rect(0, 155, CITY_BGW, 16, '#4a4a5a'); for (let x = 0; x < CITY_BGW; x += 16) P.rect(x, 162, 8, 1, '#ffffff');
+  P.rect(0, 171, CITY_BGW, 9, '#5cc864'); P.flowers(0, CITY_BGW, 173, 178, 120, ['#ffffff', '#ff8cc6', '#ffe066']);
   for (const cx of [158, 478, 1305]) { for (let x = cx - 8; x < cx + 8; x += 4) P.rect(x, 155, 2, 16, '#ffffff'); P.rect(cx - 13, 120, 2, 33, '#2a2a3a'); P.rect(cx - 15, 112, 6, 14, '#2a2a3a'); P.px(cx - 13, 114, '#ff3b3b'); P.px(cx - 13, 118, '#ffd23f'); P.px(cx - 13, 122, '#4ccf6a'); }
   // 1. дом героини с бассейном
   P.house(20, 147, 60, 44, '#ffe9c4', '#e8642c'); P.rect(36, 112, 8, 8, '#bfe3ff'); P.rect(58, 112, 8, 8, '#bfe3ff');
@@ -81,6 +82,8 @@ function drawCity(P) {
   P.rect(1500, 141, 96, 6, '#f0d890'); P.rect(1500, 141, 96, 1, '#ffe9b0'); P.rect(1546, 112, 2, 35, '#ffffff');
   for (let y = 114; y < 128; y += 3) P.rect(1528, y, 38, 1, '#2a2a3a'); for (let x = 1528; x < 1566; x += 3) P.rect(x, 114, 1, 14, '#2a2a3a'); P.rect(1527, 113, 40, 2, '#ffffff');
   P.circle(1572, 136, 3, '#ffffff'); P.rect(1571, 134, 3, 1, '#5ab8ff');
+  // 11–16. кирпичная улица: дома, дом разработчика, лаборатории (рисунок — в street.js)
+  if (typeof drawBrickStreet === 'function') drawBrickStreet(P);
 }
 
 // здания: x — где вход (в пикселях игры)
@@ -110,7 +113,7 @@ let CS = null;
 function burstCity(x, y, cols) { if (!CS) return; for (let i = 0; i < 16; i++) { const a = Math.random() * 6.28, s = 100 + Math.random() * 200; CS.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 100, t: 0.8, c: cols[i % cols.length] }); } }
 SCENES.city = {
   enter(arg) {
-    if (!bgCache.city) bgCache.city = makeBg(drawCity, 1600);
+    if (!bgCache.city) bgCache.city = makeBg(drawCity, CITY_BGW);
     const bld = BUILDINGS.find(b => b.id === arg), startX = bld ? bld.x : arg === 'shop' ? 3100 : 300;
     CS = { P: { x: startX, y: FLOOR, vy: 0, face: 1, ground: true, walk: 0, vx: 0 }, cam: 0, parts: [],
       people: CITY_PEOPLE.map(p => ({ ...p, home: p.x, t: Math.random() * 6, bubble: 0, hearts: 0 })),

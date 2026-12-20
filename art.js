@@ -120,6 +120,12 @@ function drawGirl(x, feetY, face, legs, gun, look, fairy, blink) {
 // ---------- ПРЕДМЕТЫ И ЗНАЧКИ ----------
 const ART = {};
 ART.coin = sprite(['..KKKK..', '.KYYYYK.', 'KYYWYYYK', 'KYWYYOYK', 'KYYYYOYK', 'KYYYYOYK', '.KYOOOK.', '..KKKK..'], { K: '#7a4a12', Y: '#ffd23f', W: '#fff6c2', O: '#e09a1a' }, 4);
+// новые виды монет: серебряные, радужные и магические (золотые — прежние ART.coin)
+const COIN_ROWS = ['..KKKK..', '.KYYYYK.', 'KYYWYYYK', 'KYWYYOYK', 'KYYYYOYK', 'KYYYYOYK', '.KYOOOK.', '..KKKK..'];
+ART.coinSilver = sprite(COIN_ROWS, { K: '#4a4a62', Y: '#d8dce8', W: '#ffffff', O: '#9aa0b8' }, 4);
+ART.coinRainbow = sprite(['..KKKK..', '.KRRRRK.', 'KOOWOOOK', 'KYWYYYYK', 'KGGGGGGK', 'KBBBBBBK', '.KPPPPK.', '..KKKK..'], { K: OUT, R: '#ff5a6a', O: '#ffa14a', Y: '#ffe066', G: '#6ad66a', B: '#5ab8ff', P: '#c07aff', W: '#ffffff' }, 4);
+ART.coinMagic = sprite(['..KKKK..', '.KMMMMK.', 'KMMWMMMK', 'KMWSSMMK', 'KMSSSSMK', 'KMMSSDMK', '.KMDDDK.', '..KKKK..'], { K: '#2a1050', M: '#a06aff', W: '#ffd6ff', S: '#ffe066', D: '#6a3ad0' }, 4);
+const COIN_KINDS = [['coins', 'Золотые монеты', () => ART.coin, 'Уровни, миры, город, школа и праздники'], ['silver', 'Серебряные монеты', () => ART.coinSilver, 'Спрятаны в кирпичных домах — по одной в каждом доме за день'], ['rainbow', 'Радужные монеты', () => ART.coinRainbow, 'Лаборатория сладостей: за каждую новую сладость'], ['magic', 'Магические монеты', () => ART.coinMagic, 'Лаборатория зелий и сундук в тайной комнате']];
 ART.coinS = sprite(['..KKKK..', '.KYYYYK.', 'KYYWYYYK', 'KYWYYOYK', 'KYYYYOYK', 'KYYYYOYK', '.KYOOOK.', '..KKKK..'], { K: '#7a4a12', Y: '#ffd23f', W: '#fff6c2', O: '#e09a1a' }, 3);
 const STAR_ROWS = ['....K....', '...KYK...', 'KKKKYKKKK', 'KYYYYYYYK', '.KYYWYYK.', '..KYYYK..', '.KYYKYYK.', '.KYK.KYK.', '.KK...KK.'];
 ART.star = sprite(STAR_ROWS, { K: '#8a5a10', Y: '#ffd23f', W: '#fff6c2' }, 5);

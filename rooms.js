@@ -1,6 +1,7 @@
 // ===== Пиксельный мир — внутри зданий города: мой дом, парк, больница, храм, река =====
 'use strict';
 let ROOM_BACK = null; // куда вернуться из гардероба, если зашли в него из дома
+let ROOM_AT = null; // где встать при входе в комнату (лестницы, тайный ход)
 const TEDDY = sprite(['.KK......KK.', 'KBBK....KBBK', 'KBBKKKKKKBBK', '.KBBBBBBBBK.', '.KBKBBBBKBK.', '.KBBBbbBBBK.', '.KBBbKKbBBK.', '..KBBbbBBK..', '.KKBBBBBBKK.', 'KBBKBBBBKBBK', 'KBBKBBBBKBBK', '.KKBBBBBBKK.', '..KBBKKBBK..', '..KKK..KKK..'], { K: OUT, B: '#c98e5a', b: '#ffe0c0' }, 4);
 const DUCK_ROWS = ['.....KKK..', '....KYYYK.', '....KYKYOO', '.....KYYK.', 'K..KKYYYK.', 'KYKYYYYYYK', 'KYYYYYYYYK', '.KKKKKKKK.'];
 const DUCK = (() => { const s = sprite(DUCK_ROWS, { K: OUT, Y: '#ffe066', O: '#ff9f43' }, 4); return { r: s, l: mirror(s) }; })();
@@ -136,7 +137,8 @@ SCENES.room = {
   enter(id) {
     const def = ROOMS[id];
     if (!bgCache['room_' + id]) bgCache['room_' + id] = makeBg(ROOM_BG[id], def.w / 4);
-    RS = { id, def, P: { x: id === 'home' ? 1180 : 100, y: FLOOR, vy: 0, face: id === 'home' ? -1 : 1, ground: true, walk: 0, vx: 0 }, cam: 0, near: null, parts: [],
+    const at = ROOM_AT; ROOM_AT = null;
+    RS = { id, def, P: { x: at != null ? at : id === 'home' ? 1180 : 100, y: FLOOR, vy: 0, face: id === 'home' ? -1 : 1, ground: true, walk: 0, vx: 0 }, cam: 0, near: null, parts: [],
       npcs: def.npcs.map(n => ({ ...n, home: n.x, t: Math.random() * 6, face: -1, bubble: 0, hearts: 0 })),
       tv: false, sleep: 0, hearts: 0, ballY: 0, ballV: 0, check: 0, healed: [false, false, false], bearHearts: [0, 0, 0], lamp: true, calm: 0, swing: 0, wish: 0, iceT: 0, fish: { phase: null, t: 0 } };
   },
@@ -234,7 +236,7 @@ SCENES.room = {
     if (RS.reveal) {
       const r = RS.reveal; buttons = []; dim(0.6); panel(430, 170, 420, 380);
       if (r.t < 1.2) { const sh = Math.sin(r.t * 40) * 6 * (r.t > 0.5 ? 1 : 0.3); giftBox(580 + sh, 280, 120, r.col); text('Открываем подарок…', 640, 470, 24, '#ffffff', 'center'); }
-      else { const s = giftSprite(r.id, 9); ctx.drawImage(s, 640 - s.width / 2, 330 - s.height / 2); text(r.name, 640, 440, 26, '#ffd23f', 'center', 700, OUT); if (r.sub) text(r.sub, 640, 470, 18, '#ffffff', 'center'); button('Ура!', 540, 486, 200, 54, () => { RS.reveal = null; }, 'green'); }
+      else { if (r.draw) r.draw(640, 330); else { const s = giftSprite(r.id, 9); ctx.drawImage(s, 640 - s.width / 2, 330 - s.height / 2); } text(r.name, 640, 440, 26, '#ffd23f', 'center', 700, OUT); if (r.sub) text(r.sub, 640, 470, 18, '#ffffff', 'center'); button('Ура!', 540, 486, 200, 54, () => { RS.reveal = null; }, 'green'); }
       return;
     }
     // пойманная рыбка
@@ -260,7 +262,7 @@ SCENES.room = {
     if (code === 'Space' || code === 'Enter') { if (RS.reveal) { if (RS.reveal.t > 1.2) RS.reveal = null; } else roomAction(); }
   },
 };
-function roomExit() { if (RS.def.exit) go(RS.def.exit, RS.id); else go('city', RS.id); }
+function roomExit() { const d = RS.def; if (d.back) { ROOM_AT = d.backAt != null ? d.backAt : null; go('room', d.back); } else if (d.exit) go(d.exit, RS.id); else go('city', RS.id); }
 function roomAction() {
   if (RS.near) { RS.near.act(RS.near); return; }
   let best = null, d = 1e9; for (const n of RS.npcs) { const dd = Math.abs(n.x - RS.P.x); if (dd < d) { d = dd; best = n; } }
