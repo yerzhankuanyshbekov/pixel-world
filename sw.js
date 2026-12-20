@@ -1,7 +1,7 @@
 // Пиксельный мир — работа без интернета.
 // Меняй VERSION при каждом обновлении игры, чтобы планшет скачал новую версию.
-const VERSION = 'pixel-world-v16';
-const FILES = ['./', './index.html', './core.js?v=15', './art.js?v=15', './levels.js?v=15', './screens.js?v=15', './city.js?v=15', './school.js?v=15', './newyear.js?v=15', './markers.js?v=15', './beauty.js?v=15', './rooms.js?v=15', './nyrooms.js?v=15', './holidays.js?v=15', './street.js?v=15', './intro.js?v=15', './main.js?v=15', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'pixel-world-v17';
+const FILES = ['./', './index.html', './core.js?v=16', './art.js?v=16', './levels.js?v=16', './screens.js?v=16', './city.js?v=16', './school.js?v=16', './newyear.js?v=16', './markers.js?v=16', './beauty.js?v=16', './rooms.js?v=16', './nyrooms.js?v=16', './holidays.js?v=16', './street.js?v=16', './intro.js?v=16', './main.js?v=16', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
