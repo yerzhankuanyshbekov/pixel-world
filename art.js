@@ -99,7 +99,7 @@ const WINGS_BIG = WING_HALF.map(r => r + '.'.repeat(12) + [...r].reverse().join(
 const wingImg = {};
 function drawWings(cx, top, look, fairy, s = 1) {
   if (!(fairy || look.wings)) return;
-  const spirit = fairy && look.gender === 'boy', k = spirit ? 'g' : 'b';
+  const spirit = fairy && isSpirit(look), k = spirit ? 'g' : 'b';
   if (!wingImg[k]) wingImg[k] = sprite(WINGS_BIG, spirit ? { K: OUT, A: '#7ad86e', a: '#2a9a48' } : { K: OUT, A: '#bff3ff', a: '#ffc2e0' }, GPX);
   const im = wingImg[k], flap = 1 + Math.sin(T * 5) * 0.04;
   ctx.drawImage(im, Math.round(cx - im.width * s * flap / 2), Math.round(top + 13 * GPX * s), Math.round(im.width * s * flap), Math.round(im.height * s));
@@ -109,7 +109,7 @@ function drawGirl(x, feetY, face, legs, gun, look, fairy, blink) {
   drawWings(x, feetY - 190, look, fairy);
   const rb = ['#ff5a6a', '#ffa14a', '#ffe066', '#6ad66a', '#5ab8ff', '#c07aff'];
   if (look.aura) for (let k = 0; k < 10; k++) { const a = T * 1.4 + k * 0.628, s = (Math.floor(T * 6) + k) % 3 ? 3 : 5; ctx.fillStyle = rb[k % 6]; ctx.fillRect(Math.round(x + Math.cos(a) * 72 - s), Math.round(feetY - 95 + Math.sin(a) * 100 - 1), s * 2, 3); ctx.fillRect(Math.round(x + Math.cos(a) * 72 - 1), Math.round(feetY - 95 + Math.sin(a) * 100 - s), 3, s * 2); }
-  if (fairy && look.gender === 'boy') for (let k = 0; k < 7; k++) { const u = (T * 0.25 + k / 7) % 1, lx = Math.round(x + Math.sin(k * 2.1 + T * 1.5) * 66), ly = Math.round(feetY - 210 + u * 210); ctx.globalAlpha = 1 - u * 0.7; ctx.fillStyle = k % 2 ? '#7ad86e' : '#2a9a48'; ctx.fillRect(lx, ly, 8, 5); ctx.fillRect(lx + 2, ly - 2, 4, 9); ctx.fillStyle = '#c8f0a0'; ctx.fillRect(lx + 3, ly + 1, 2, 3); } ctx.globalAlpha = 1;
+  if (fairy && isSpirit(look)) for (let k = 0; k < 7; k++) { const u = (T * 0.25 + k / 7) % 1, lx = Math.round(x + Math.sin(k * 2.1 + T * 1.5) * 66), ly = Math.round(feetY - 210 + u * 210); ctx.globalAlpha = 1 - u * 0.7; ctx.fillStyle = k % 2 ? '#7ad86e' : '#2a9a48'; ctx.fillRect(lx, ly, 8, 5); ctx.fillRect(lx + 2, ly - 2, 4, 9); ctx.fillStyle = '#c8f0a0'; ctx.fillRect(lx + 3, ly + 1, 2, 3); } ctx.globalAlpha = 1;
   const f = girl(look, legs, gun, fairy);
   ctx.drawImage(face > 0 ? f.r : f.l, Math.round(x - (face > 0 ? 12.5 : 18.5) * GPX), Math.round(feetY - 190));
   const pf = look.perfume && PERFUMES.find(p => p[0] === look.perfume);

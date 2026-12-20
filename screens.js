@@ -28,7 +28,7 @@ SCENES.menu = {
     cover(160, 104, 60, 30, menuCol.coinL); text(String(save.coins), 166, 119, 26, '#ffffff');
     cover(1112, 20, 98, 40, menuCol.coinR); text(String(save.coins), 1161, 41, 30, '#ffffff', 'center');
     rr(22, 128, 90, 30, 10, '#ff8cc6', '#ffffff', 3); text(save.age + ' лет', 67, 143, 19, '#ffffff', 'center');
-    if (save.fairy) { const fw = isBoy() ? 140 : 70; rr(118, 128, fw, 30, 10, isBoy() ? '#b8f0a0' : '#bff3ff', '#ffffff', 3); text(formName(), 118 + fw / 2, 143, 18, OUT, 'center'); }
+    if (save.fairy) { const fw = isSpirit() ? 140 : 70; rr(118, 128, fw, 30, 10, isSpirit() ? '#b8f0a0' : '#bff3ff', '#ffffff', 3); text(formName(), 118 + fw / 2, 143, 18, OUT, 'center'); }
     if (!settingsOpen) {
       const bob = Math.sin(T * 5) * 6;
       rr(318 + bob, 186, 236, 40, 12, '#ffffff', null, 3); text('Нажми, чтобы играть!', 436 + bob, 206, 17, OUT, 'center');
@@ -137,6 +137,7 @@ SCENES.wardrobe = {
       y += 56;
     };
     row('Герой', [{ label: 'Девочка', w: 130 }, { label: 'Мальчик', w: 130 }], isBoy() ? 1 : 0, i => { const boy = !!i; if (boy === isBoy()) return; L0.gender = boy ? 'boy' : 'girl'; if (boy && L0.head === 'crown') L0.head = 'cap'; if (boy && L0.skirt === 0) L0.skirt = 2; if (!boy && L0.head === 'cap') L0.head = 'crown'; persist(); SFX.magic(); say(boy ? 'Теперь ты играешь за мальчика!' : 'Теперь ты играешь за девочку!'); });
+    { const jb = L0.born === 'judges'; button(jb ? 'Родина: Мир судей' : 'Родина: обычный мир', 932, 168, 290, 46, () => { L0.born = jb ? 'home' : 'judges'; persist(); SFX.magic(); say(L0.born === 'judges' ? (isBoy() ? 'Родился' : 'Родилась') + ' в Мире судей — в 18 лет всё наоборот: ' + (isBoy() ? 'мальчик станет феей!' : 'девочка станет лесным духом!') : 'Обычный мир: ' + (isBoy() ? 'в 18 лет мальчик станет лесным духом.' : 'в 18 лет девочка станет феей.')); }, jb ? 'purple' : 'cream', 18); }
     if (!isBoy()) row('Причёска', [{ label: 'Длинная', w: 120 }, { label: 'Короткая', w: 120 }], L0.style === 'short' ? 1 : 0, i => { L0.style = i ? 'short' : 'long'; persist(); SFX.click(); });
     row('Цвет волос', HAIRS.map(h => ({ color: h[0] })), L0.hair, i => { L0.hair = i; persist(); SFX.click(); });
     row(isBoy() ? 'Футболка' : 'Кофточка', TOPS.map(t => ({ color: t[0] })), L0.top, i => { L0.top = i; persist(); SFX.click(); });
@@ -288,7 +289,7 @@ const WORLD_NPC = {
   angels: [['angel', 300, 'Здравствуй! Тут течёт молочная река.'], ['angel', 900, 'Ангелы носят белое!'], ['butterfly', 1100, 'Порх!']],
   demons: [['imp', 320, 'Хи-хи! Я добрый демонёнок!'], ['imp', 900, 'Смотри, какая тёмная река!']],
   unicorns: [['unicorn', 320, 'Иго-го! Радуга — моя!'], ['unicorn', 950, 'Иго-го! У меня розовый хвостик!']],
-  judges: [['owl', 320, 'Угу! Я судья-сова.'], ['fairy', 950, 'В 18 лет девочки — феи, а мальчики — лесные духи!'], ['bunny', 1100, 'Лесной дух где-то рядом…']],
+  judges: [['owl', 320, 'Угу! Кто родился в Мире судей — у того всё наоборот!'], ['fairy', 950, 'В 18 лет девочки — феи, а мальчики — лесные духи!'], ['bunny', 1100, 'Лесной дух где-то рядом…']],
 };
 let WS = null;
 SCENES.world = {
@@ -372,7 +373,8 @@ SCENES.finale = {
       if (ph === 3) text('Превращение…', 640, 220, 40, '#ffffff', 'center', 700, OUT);
     }
     if (ph >= 4) {
-      text(isBoy() ? 'Ты стал лесным духом!' : 'Ты стала феей!', 640, 210, 44, isBoy() ? '#b8f0a0' : '#bff3ff', 'center', 700, OUT);
+      text((isBoy() ? 'Ты стал ' : 'Ты стала ') + (isSpirit() ? 'лесным духом!' : 'феей!'), 640, 210, 44, isSpirit() ? '#b8f0a0' : '#bff3ff', 'center', 700, OUT);
+      if (save.look.born === 'judges') text((isBoy() ? 'Ты родился' : 'Ты родилась') + ' в Мире судей — поэтому всё наоборот!', 640, 374, 20, '#ffffff', 'center', 700, OUT);
       panel(330, 250, 620, 150, 'rgba(122, 63, 208, 0.95)');
       text('Вторая глава скоро выйдет!', 640, 325, 42, '#ffd23f', 'center', 700, OUT);
       button('Путешествовать', 340, 620, 290, 64, () => go('map'));
