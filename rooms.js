@@ -154,7 +154,8 @@ SCENES.room = {
     RS.ballV += 2000 * dt; RS.ballY = Math.min(0, RS.ballY + RS.ballV * dt); if (RS.ballY === 0) RS.ballV = RS.ballV > 300 ? -RS.ballV * 0.5 : 0;
     for (const p of RS.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt; p.t -= dt; } RS.parts = RS.parts.filter(p => p.t > 0);
     for (const n of RS.npcs) { n.t += dt; n.x = n.home + Math.sin(n.t * 0.5) * (n.range || 0); n.face = Math.cos(n.t * 0.5) > 0 ? 1 : -1; n.bubble -= dt; n.hearts -= dt; }
-    const busy = RS.sleep > 0 || RS.swing > 0 || F.phase === 'caught';
+    if (RS.reveal) RS.reveal.t += dt;
+    const busy = RS.sleep > 0 || RS.swing > 0 || F.phase === 'caught' || !!RS.reveal;
     const left = keys.ArrowLeft || keys.KeyA || touching(PAD.left), right = keys.ArrowRight || keys.KeyD || touching(PAD.right);
     const jump = keys.ArrowUp || keys.KeyW || touching(PAD.up) || touching(PAD.jump);
     const swim = def.pool && P.x > def.pool[0] && P.x < def.pool[1];
@@ -229,6 +230,13 @@ SCENES.room = {
     // сон: темно, луна и «Zzz»
     if (RS.sleep > 0) { const k = RS.sleep > 2.5 ? (3 - RS.sleep) * 2 : RS.sleep > 0.5 ? 1 : RS.sleep * 2; ctx.fillStyle = `rgba(16, 10, 40, ${0.88 * k})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = k; ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(1000, 160, 50, 0, 6.29); ctx.fill(); for (let i = 0; i < 3; i++) text('Z', 220 - cam + i * 40, 380 - i * 40 - (T * 20 % 20), 30 + i * 8, '#ffffff', 'center'); ctx.globalAlpha = 1; if (RS.sleep < 0.6) text('Доброе утро!', 640, 300, 44, '#ffd23f', 'center', 700, OUT); }
     if (RS.calm > 0) { ctx.fillStyle = `rgba(255, 240, 200, ${Math.min(1, RS.calm) * 0.12})`; ctx.fillRect(0, 0, W, H); }
+    // открываем найденный подарок
+    if (RS.reveal) {
+      const r = RS.reveal; buttons = []; dim(0.6); panel(430, 170, 420, 380);
+      if (r.t < 1.2) { const sh = Math.sin(r.t * 40) * 6 * (r.t > 0.5 ? 1 : 0.3); giftBox(580 + sh, 280, 120, r.col); text('Открываем подарок…', 640, 470, 24, '#ffffff', 'center'); }
+      else { const s = giftSprite(r.id, 9); ctx.drawImage(s, 640 - s.width / 2, 330 - s.height / 2); text(r.name, 640, 440, 26, '#ffd23f', 'center', 700, OUT); if (r.sub) text(r.sub, 640, 470, 18, '#ffffff', 'center'); button('Ура!', 540, 486, 200, 54, () => { RS.reveal = null; }, 'green'); }
+      return;
+    }
     // пойманная рыбка
     if (RS.fish.phase === 'caught') {
       buttons = []; dim(0.55); panel(390, 170, 500, 380);
@@ -239,7 +247,7 @@ SCENES.room = {
       return;
     }
     backButton(() => roomExit()); coinBadge();
-    plaque(def.name, RS.near ? 'Нажми «Нажать»: ' + RS.near.name : RS.swim ? 'Ты плаваешь! Прыжок — выпрыгнуть' : def.hint);
+    plaque(def.name, RS.near ? 'Нажми «Нажать»: ' + RS.near.name : RS.swim ? 'Ты плаваешь! Прыжок — выпрыгнуть' : typeof def.hint === 'function' ? def.hint() : def.hint);
     controls(true);
     const Lb = PAD.laser; rr(Lb[0], Lb[1], Lb[2], Lb[3], 16, RS.near ? 'rgba(76, 207, 106, 0.95)' : 'rgba(255, 140, 198, 0.95)', '#ffffff', 4);
     if (RS.near) text('Нажать', Lb[0] + Lb[2] / 2, Lb[1] + Lb[3] / 2, 22, '#ffffff', 'center', 700, 'rgba(0,0,0,0.25)'); else ctx.drawImage(ART.heartBig, Lb[0] + 36, Lb[1] + 36);
@@ -248,8 +256,8 @@ SCENES.room = {
     for (const k of ['left', 'right', 'up', 'jump', 'laser']) pressGlow(PAD[k], touching(PAD[k]));
   },
   key(code) {
-    if (code === 'Escape') { if (RS.fish.phase === 'caught') RS.fish.phase = null; else roomExit(); }
-    if (code === 'Space' || code === 'Enter') roomAction();
+    if (code === 'Escape') { if (RS.reveal) RS.reveal = null; else if (RS.fish.phase === 'caught') RS.fish.phase = null; else roomExit(); }
+    if (code === 'Space' || code === 'Enter') { if (RS.reveal) { if (RS.reveal.t > 1.2) RS.reveal = null; } else roomAction(); }
   },
 };
 function roomExit() { if (RS.def.exit) go(RS.def.exit, RS.id); else go('city', RS.id); }

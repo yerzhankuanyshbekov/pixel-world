@@ -105,7 +105,7 @@ SCENES.map = {
       hotspot([x, y, 368, 146], () => { if (i === 0) go('levels'); else if (open) go('world', w.id); else say('Сначала пройди все 10 уровней Мира монстров!'); });
     });
     button('Город и школа', 64, 616, 368, 70, () => go('city'), 'pink', 26);
-    button('Новогодний город', 456, 616, 368, 70, () => go('newyear'), 'green', 26);
+    button('Праздники', 456, 616, 368, 70, () => go('holidays'), 'green', 26);
     button('Волшебные маркеры', 848, 616, 368, 70, () => go('studio'), 'purple', 26);
   },
   key(code) { if (code === 'Escape') go('menu'); },
@@ -214,7 +214,7 @@ SCENES.shop = {
 };
 
 // ================== КОЛЛЕКЦИЯ (ИНВЕНТАРЬ) ==================
-let colTab = 0;
+let colTab = 0, giftHol = 0;
 SCENES.collection = {
   update(dt) { music(dt, 'menu'); },
   draw() {
@@ -225,7 +225,12 @@ SCENES.collection = {
     const cell = (i, n, drawIt, label, have) => { const x = (small ? 76 : 90) + (i % cols) * (cw + gx), y = (small ? 228 : 236) + Math.floor(i / cols) * (small ? 208 : 220); rr(x, y, cw, ch, 14, have ? '#ffe9c4' : '#2a2445', have ? '#f0a43a' : '#6a6498', 3); if (have) drawIt(x + cw / 2 - 42, y + 20); else text('?', x + cw / 2, y + 80, 64, '#6a6498', 'center'); wrap(have ? label : '???', x + cw / 2, y + 150, cw - 14, 17, have ? OUT : '#8a86a8', 'center', 1.15); };
     if (colTab === 0) { const wear = HEAD_ITEMS.filter(h => h[0] !== 'none').map(([id, label]) => [id, label]).concat([['wings', 'Крылышки феи']]); wear.forEach(([id, label], i) => cell(i, 0, (x, y) => id === 'wings' ? ctx.drawImage(sprite(WINGS, { K: OUT, A: '#bff3ff', a: '#ffc2e0' }, 5), x - 2, y + 20) : id === 'candy' ? ctx.drawImage(giftSprite('candyband', 7), x - 2, y + 30) : girlHead(id, x - 4, y + 10), label, save.owned.includes(id) || (id === 'wings' && save.fairy))); }
     if (colTab === 1) { POP_LIST.forEach(([id, label], i) => cell(i, 0, (x, y) => ctx.drawImage(popFigure(id, 6), x - 4, y), label, save.figures.includes(id))); text('Собрано ' + save.figures.length + ' из ' + POP_LIST.length + '. Коробочки Pop продаются в Ozon.', 640, 660, 19, '#d8d4ff', 'center', 500); }
-    if (colTab === 2) { GIFTS.forEach(([id, label, hol], i) => cell(i, 0, (x, y) => ctx.drawImage(giftSprite(id, 6), x - 4, y + 4), label + ' (' + hol + ')', save.gifts.includes(id))); }
+    if (colTab === 2) {
+      HOLIDAYS.forEach((h, i) => { const x = 76 + i * 190, on = giftHol === i; rr(x, 226, 180, 44, 10, on ? h.col : 'rgba(30,26,70,0.95)', on ? '#ffffff' : '#6a6498', 3); text(h.name, x + 90, 248, 18, '#ffffff', 'center'); hotspot([x, 226, 180, 44], () => { giftHol = i; }); });
+      const hs = HOLIDAYS[giftHol], list = GIFTS.filter(g => g[2] === hs.label);
+      list.forEach(([id, label], i) => { const x = 76 + i * 228, y = 290, have = save.gifts.includes(id); rr(x, y, 212, 250, 14, have ? '#ffe9c4' : '#2a2445', have ? '#f0a43a' : '#6a6498', 3); if (have) { const s = giftSprite(id, 8); ctx.drawImage(s, x + 106 - s.width / 2, y + 90 - s.height / 2); } else text('?', x + 106, y + 90, 64, '#6a6498', 'center'); wrap(have ? label : '???', x + 106, y + 196, 196, 19, have ? OUT : '#8a86a8', 'center', 1.15); });
+      text('Собрано ' + list.filter(g => save.gifts.includes(g[0])).length + ' из ' + list.length + '. Ищи подарки на праздничных улицах: Карта → Праздники', 640, 600, 19, '#d8d4ff', 'center', 500);
+    }
     if (colTab === 3) { for (let i = 0; i < 10; i++) { const x = 110 + (i % 5) * 220, y = 250 + Math.floor(i / 5) * 200; ctx.drawImage(save.stars.includes(i + 1) ? ART.secret : ART.starGrey, x + 60, y + 20, 90, 90); text('Уровень ' + (i + 1), x + 105, y + 140, 22, '#ffffff', 'center'); } text('Найдено секретных звёзд: ' + save.stars.length + ' из 10', 640, 660, 20, '#ffd23f', 'center'); }
     if (colTab === 4) { save.drawings.forEach((d, i) => cell(i, 0, (x, y) => { const s = mkSprite(d.g, 100, !!d.kind); if (s) ctx.drawImage(s.r, Math.round(x + 42 - s.r.width / 2), Math.round(y + 58 - s.r.height / 2)); }, d.kind ? d.name + ' (ожил)' : 'Рисунок', true)); if (!save.drawings.length) text('Рисунков пока нет. Нарисуй их волшебными маркерами!', 640, 420, 24, '#ffffff', 'center'); button('Открыть альбом', 980, 636, 220, 44, () => go('studio', 'album'), 'purple', 20); }
   },

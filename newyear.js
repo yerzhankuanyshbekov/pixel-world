@@ -108,7 +108,7 @@ SCENES.newyear = {
     for (const p of NY.parts) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 7, 7); }
     ctx.restore();
     ctx.fillStyle = '#ffffff'; for (const s of NY.snow) ctx.fillRect(Math.round(s.x), Math.round(s.y), s.s, s.s);
-    backButton(() => go('map')); coinBadge();
+    backButton(() => go('holidays')); coinBadge();
     plaque('Новогодний город', NY.near ? 'Нажми «Войти»: ' + NY.near.name : (NY.boxes.every(b => b.got) ? 'Подарки на сегодня найдены! Новые будут завтра' : 'Найди 3 подарка на улице!'));
     rr(1080, 84, 180, 44, 12, 'rgba(36,40,92,0.92)', '#a9b4f0', 3); text('Подарки: ' + NY.boxes.filter(b => b.got).length + ' / 3', 1170, 106, 20, '#ffffff', 'center');
     controls(true);
@@ -123,7 +123,7 @@ SCENES.newyear = {
       else { if (r.id) ctx.drawImage(giftSprite(r.id, 9), 640 - giftSprite(r.id, 9).width / 2, 250); else { ctx.drawImage(ART.coin, 600, 300, 80, 80); } text(r.name, 640, 450, 26, '#ffd23f', 'center', 700, OUT); button('Ура!', 540, 480, 200, 56, () => { NY.reveal = null; }, 'green'); }
     }
   },
-  key(code) { if (code === 'Escape') { if (NY.reveal) NY.reveal = null; else go('map'); } if (code === 'Space' || code === 'Enter') { if (NY.reveal && NY.reveal.t > 1.2) NY.reveal = null; else if (!NY.reveal) nyAction(); } },
+  key(code) { if (code === 'Escape') { if (NY.reveal) NY.reveal = null; else go('holidays'); } if (code === 'Space' || code === 'Enter') { if (NY.reveal && NY.reveal.t > 1.2) NY.reveal = null; else if (!NY.reveal) nyAction(); } },
 };
 const NY_GIFTS = ['snowman', 'ornament', 'deer', 'treestar', 'candycane'];
 function openNyBox(b) {
