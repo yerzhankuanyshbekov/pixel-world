@@ -4,16 +4,17 @@ const CITY_W = 6400; // ширина города в пикселях (5 экр�
 
 // ---------- люди ----------
 const PERSON = ['....KKKKKK....', '...KHHHHHHK...', '..KHHHHHHHHK..', '..KHSSSSSSHK..', '..KSSESSESSK..', '..KSSSSSSSSK..', '..KSSSKKSSSK..', '...KSSSSSSK...', '....KKSSKK....', '...KCCCCCCK...', '..KCCCCCCCCK..', '.KSKCCCCCCKSK.', '.KSKCCCCCCKSK.', '.KSKCCCCCCKSK.', '.KKKCCCCCCKKK.', '...KPPPPPPK...', '...KPPKKPPK...', '...KPPKKPPK...', '...KPPKKPPK...', '...KSSKKSSK...', '..KOOOKKOOOK..', '..KKKKKKKKKK..'];
-function personRows(long, dress) {
+function personRows(long, dress, beard) {
   let r = PERSON.map(s => [...s]);
   if (long) for (let y = 3; y <= 10; y++) { r[y][1] = 'K'; r[y][2] = 'H'; r[y][11] = 'H'; r[y][12] = 'K'; }
   if (dress) for (let y = 15; y <= 18; y++) r[y] = [...'..KCCCCCCCCK..'];
+  if (beard) { for (let y = 5; y <= 8; y++) r[y] = r[y].map(c => c === 'S' ? 'W' : c); r[9][6] = 'W'; r[9][7] = 'W'; r[10][6] = 'W'; r[10][7] = 'W'; }
   return r.map(a => a.join(''));
 }
 const peopleImg = new Map();
 function personSprite(p, scale) {
   const k = JSON.stringify(p) + scale;
-  if (!peopleImg.has(k)) { const s = sprite(personRows(p.long, p.dress), { K: OUT, H: p.hair, S: p.skin || '#ffdcc6', E: '#3a2a6a', C: p.shirt, P: p.pants || '#3a3a6a', O: p.shoes || '#2a1f3e' }, scale); peopleImg.set(k, { r: s, l: mirror(s) }); }
+  if (!peopleImg.has(k)) { const s = sprite(personRows(p.long, p.dress, p.beard), { W: '#ffffff', K: OUT, H: p.hair, S: p.skin || '#ffdcc6', E: '#3a2a6a', C: p.shirt, P: p.pants || '#3a3a6a', O: p.shoes || '#2a1f3e' }, scale); peopleImg.set(k, { r: s, l: mirror(s) }); }
   return peopleImg.get(k);
 }
 const CAR_ROWS = ['...................KKK..................', '..................KWWK..................', '.................KWWWK..................', '..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.....', '.KPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKK...', 'KPPWPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPK..', 'KPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPYYK..', 'KPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPYYK..', 'KpppKKKKKppppppppppppppppKKKKKppppppK..', 'KppKGGGGGKppppppppppppppKGGGGGKpppK.....', '.KKKGGWGGKKKKKKKKKKKKKKKKGGWGGKKKK......', '...KGGGGGK..............KGGGGGK.........', '....KKKKK................KKKKK..........'];

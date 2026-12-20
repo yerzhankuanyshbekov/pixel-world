@@ -167,6 +167,7 @@ SCENES.room = {
     RS.swim = swim;
     RS.cam = clamp(Math.round((P.x - 640) / 4) * 4, 0, def.w - W);
     RS.near = def.objs.find(o => Math.abs(o.x - P.x) < 100) || null;
+    if (def.update) def.update(dt);
   },
   draw() {
     const P = RS.P, def = RS.def, cam = RS.cam, id = RS.id;
@@ -196,6 +197,7 @@ SCENES.room = {
     if (id === 'river') {
       const d = DUCK; for (let k = 0; k < 2; k++) { const x = 300 + k * 520 + Math.sin(T * 0.4 + k * 2) * 120, dir = Math.cos(T * 0.4 + k * 2) > 0 ? 1 : -1, im = dir > 0 ? d.r : d.l, y = 470 + k * 40 + Math.sin(T * 3 + k) * 3; ctx.drawImage(im, x - im.width / 2, y); hotspot([x - im.width / 2 - cam, y, im.width, im.height], () => { say('Кря-кря!'); SFX.pet(); }); }
     }
+    if (def.draw) def.draw(cam);
     // жители и животные
     for (const n of RS.npcs) {
       const s = n.sid ? npcSprite(n.sid, 6) : personSprite(n.p, n.scale), im = n.face > 0 ? s.r : s.l, y = FLOOR - im.height;
@@ -236,7 +238,7 @@ SCENES.room = {
       button('Отпустить в речку', 470, 462, 340, 64, () => { const bonus = k === 4 ? 5 : 1; save.coins += bonus; persist(); RS.fish.phase = null; SFX.pet(); say('Плыви, рыбка! Спасибо тебе: +' + bonus + (bonus === 1 ? ' монетка' : ' монеток')); for (let i = 0; i < 16; i++) RS.parts.push({ x: P.x + P.face * 250, y: 470, vx: rnd(-200, 200), vy: rnd(-400, -100), t: 0.8, c: pick(['#ffffff', '#8ad8ff']) }); }, 'pink', 26);
       return;
     }
-    backButton(() => go('city', id)); coinBadge();
+    backButton(() => roomExit()); coinBadge();
     plaque(def.name, RS.near ? 'Нажми «Нажать»: ' + RS.near.name : RS.swim ? 'Ты плаваешь! Прыжок — выпрыгнуть' : def.hint);
     controls(true);
     const Lb = PAD.laser; rr(Lb[0], Lb[1], Lb[2], Lb[3], 16, RS.near ? 'rgba(76, 207, 106, 0.95)' : 'rgba(255, 140, 198, 0.95)', '#ffffff', 4);
@@ -246,10 +248,11 @@ SCENES.room = {
     for (const k of ['left', 'right', 'up', 'jump', 'laser']) pressGlow(PAD[k], touching(PAD[k]));
   },
   key(code) {
-    if (code === 'Escape') { if (RS.fish.phase === 'caught') RS.fish.phase = null; else go('city', RS.id); }
+    if (code === 'Escape') { if (RS.fish.phase === 'caught') RS.fish.phase = null; else roomExit(); }
     if (code === 'Space' || code === 'Enter') roomAction();
   },
 };
+function roomExit() { if (RS.def.exit) go(RS.def.exit, RS.id); else go('city', RS.id); }
 function roomAction() {
   if (RS.near) { RS.near.act(RS.near); return; }
   let best = null, d = 1e9; for (const n of RS.npcs) { const dd = Math.abs(n.x - RS.P.x); if (dd < d) { d = dd; best = n; } }

@@ -40,6 +40,11 @@ function drawNewYear(P) {
 }
 
 const NY_SPOTS = [
+  { id: 'ny_ginger', name: 'Пряничный домик', x: 208, ly: 330, act: () => go('room', 'ny_ginger') },
+  { id: 'ny_elves', name: 'Мастерская эльфов', x: 440, ly: 330, act: () => go('room', 'ny_elves') },
+  { id: 'ny_santa', name: 'Домик Деда Мороза', x: 2332, ly: 330, act: () => go('room', 'ny_santa') },
+  { id: 'ny_snegurochka', name: 'Домик Снегурочки', x: 2516, ly: 270, act: () => go('room', 'ny_snegurochka') },
+  { id: 'ny_snowman', name: 'Домик снеговика', x: 3568, ly: 330, act: () => go('room', 'ny_snowman') },
   { id: 'rink', name: 'Каток', x: 1160, act: () => say('Каток! На льду можно скользить. Попробуй разогнаться!') },
   { id: 'tree', name: 'Главная ёлка', x: 1920, act: () => lightTree() },
   { id: 'fair', name: 'Ярмарка', x: 2920, act: () => say('Новогодняя ярмарка: горячий чай, пряники и игрушки!') },
@@ -48,15 +53,17 @@ const NY_SPOTS = [
 const NY_PEOPLE = [
   { x: 600, range: 100, p: { hair: '#e8302c', shirt: '#ffffff', pants: '#2a6ad6' }, scale: 6, say: 'С Новым годом!' },
   { x: 1300, range: 80, p: { hair: '#2a9a48', shirt: '#e8302c', long: true, dress: true }, scale: 6, say: 'Я катаюсь на коньках!' },
-  { x: 2400, range: 120, p: { hair: '#ffffff', shirt: '#e8302c', pants: '#e8302c', long: false }, scale: 8, say: 'Хо-хо-хо! Загадай желание!' },
+  { x: 2400, range: 120, p: { hair: '#ffffff', shirt: '#e8302c', pants: '#e8302c', long: false, beard: true }, scale: 8, say: 'Хо-хо-хо! Загадай желание!' },
   { x: 3500, range: 90, p: { hair: '#e8302c', shirt: '#2a9a48', long: true }, scale: 6, say: 'Смотри, какой снеговик!' },
 ];
 let NY = null;
 SCENES.newyear = {
-  enter() {
+  enter(arg) {
     if (!bgCache.newyear) bgCache.newyear = makeBg(drawNewYear, 960);
-    NY = { P: { x: 200, y: FLOOR, vy: 0, vx: 0, face: 1, ground: true, walk: 0, slide: 0 }, cam: 0, lit: NY && NY.lit, parts: [], snow: Array.from({ length: 90 }, () => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(40, 110), s: Math.random() < 0.3 ? 6 : 4 })),
-      boxes: [420, 1000, 2250, 2650, 3600].map((x, i) => ({ x, got: false, col: NY_BALLS[i % 3] })),
+    const today = new Date().toDateString(); if (save.nyDay !== today || !Array.isArray(save.nyGot)) { save.nyDay = today; save.nyGot = []; persist(); }
+    const from = NY_SPOTS.find(s => s.id === arg);
+    NY = { P: { x: from ? from.x : 200, y: FLOOR, vy: 0, vx: 0, face: 1, ground: true, walk: 0, slide: 0 }, cam: 0, lit: NY && NY.lit, parts: [], snow: Array.from({ length: 90 }, () => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(40, 110), s: Math.random() < 0.3 ? 6 : 4 })),
+      boxes: [760, 2760, 3760].map((x, i) => ({ x, i, got: save.nyGot.includes(i), col: NY_BALLS[i % 3] })), // 3 подарка в день
       people: NY_PEOPLE.map(p => ({ ...p, home: p.x, t: Math.random() * 6, bubble: 0, hearts: 0 })).concat([{ sid: 'cat', x: 2100, home: 2100, range: 60, t: 1, bubble: 0, hearts: 0, say: 'Мяу! С праздником!' }]),
       near: null, reveal: null };
   },
@@ -85,7 +92,7 @@ SCENES.newyear = {
     ctx.save(); ctx.translate(-cam, 0);
     // огоньки на ёлке мигают, если ёлку зажгли
     if (NY.lit) for (let i = 0; i < 30; i++) { const a = i * 2.4, r = 20 + (i % 10) * 9, x = 1920 + Math.cos(a) * r * 0.9, y = 190 + (i % 10) * 36 + Math.sin(a) * 6; if ((Math.floor(T * 4) + i) % 3) { ctx.fillStyle = NY_BALLS[i % 3] === '#ffffff' ? '#fff6c2' : NY_BALLS[i % 3]; ctx.fillRect(x, y, 8, 8); } }
-    for (const s of NY_SPOTS) { ctx.font = `700 22px ${FONT}`; const tw = ctx.measureText(s.name).width + 32; const on = NY.near === s; rr(s.x - tw / 2, 300, tw, 40, 10, on ? '#e8302c' : '#ffffff', on ? '#ffffff' : '#2a9a48', 3); text(s.name, s.x, 320, 22, on ? '#ffffff' : OUT, 'center'); }
+    for (const s of NY_SPOTS) { ctx.font = `700 22px ${FONT}`; const tw = ctx.measureText(s.name).width + 32; const on = NY.near === s; rr(s.x - tw / 2, (s.ly || 300), tw, 40, 10, on ? '#e8302c' : '#ffffff', on ? '#ffffff' : '#2a9a48', 3); text(s.name, s.x, (s.ly || 300) + 20, 22, on ? '#ffffff' : OUT, 'center'); }
     for (const b of NY.boxes) if (!b.got) giftBox(b.x - 24, FLOOR - 56 + Math.sin(T * 3 + b.x) * 4, 48, b.col === '#ffffff' ? '#2a9a48' : b.col);
     for (const n of NY.people) {
       if (Math.abs(n.x - cam - 640) > 760) continue;
@@ -102,8 +109,8 @@ SCENES.newyear = {
     ctx.restore();
     ctx.fillStyle = '#ffffff'; for (const s of NY.snow) ctx.fillRect(Math.round(s.x), Math.round(s.y), s.s, s.s);
     backButton(() => go('map')); coinBadge();
-    plaque('Новогодний город', NY.near ? 'Нажми «Войти»: ' + NY.near.name : 'Найди 5 подарков на улице!');
-    rr(1080, 84, 180, 44, 12, 'rgba(36,40,92,0.92)', '#a9b4f0', 3); text('Подарки: ' + NY.boxes.filter(b => b.got).length + ' / 5', 1170, 106, 20, '#ffffff', 'center');
+    plaque('Новогодний город', NY.near ? 'Нажми «Войти»: ' + NY.near.name : (NY.boxes.every(b => b.got) ? 'Подарки на сегодня найдены! Новые будут завтра' : 'Найди 3 подарка на улице!'));
+    rr(1080, 84, 180, 44, 12, 'rgba(36,40,92,0.92)', '#a9b4f0', 3); text('Подарки: ' + NY.boxes.filter(b => b.got).length + ' / 3', 1170, 106, 20, '#ffffff', 'center');
     controls(true);
     const Lb = PAD.laser; rr(Lb[0], Lb[1], Lb[2], Lb[3], 16, NY.near ? 'rgba(42, 154, 72, 0.95)' : 'rgba(232, 48, 44, 0.9)', '#ffffff', 4);
     if (NY.near) text('Войти', Lb[0] + Lb[2] / 2, Lb[1] + Lb[3] / 2, 24, '#ffffff', 'center', 700, 'rgba(0,0,0,0.25)'); else ctx.drawImage(ART.heartBig, Lb[0] + 36, Lb[1] + 36);
@@ -120,10 +127,10 @@ SCENES.newyear = {
 };
 const NY_GIFTS = ['snowman', 'ornament', 'deer', 'treestar', 'candycane'];
 function openNyBox(b) {
-  b.got = true; SFX.buy();
+  b.got = true; save.nyGot.push(b.i); persist(); SFX.buy();
   const left = NY_GIFTS.filter(id => !save.gifts.includes(id));
   if (left.length && Math.random() < 0.6) { const id = pick(left); save.gifts.push(id); persist(); NY.reveal = { t: 0, id, name: GIFTS.find(g => g[0] === id)[1] + '!', col: b.col === '#ffffff' ? '#2a9a48' : b.col }; }
-  else { save.coins += 5; persist(); NY.reveal = { t: 0, id: null, name: '+5 монет!', col: b.col === '#ffffff' ? '#2a9a48' : b.col }; }
+  else { save.coins += 3; persist(); NY.reveal = { t: 0, id: null, name: '+3 монеты!', col: b.col === '#ffffff' ? '#2a9a48' : b.col }; }
 }
 function lightTree() {
   if (!NY.lit) { NY.lit = true; SFX.magic(); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, s = 150 + Math.random() * 300; NY.parts.push({ x: 1920, y: 200, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 1.5, c: pick(NY_BALLS.concat(['#ffd23f'])) }); } say('Ёлочка, гори! Огоньки зажглись!'); }
@@ -132,7 +139,7 @@ function lightTree() {
 function nyAction() {
   if (NY.near) { SFX.door(); NY.near.act(); return; }
   let best = null, d = 1e9; for (const n of NY.people) { const dd = Math.abs(n.x - NY.P.x); if (dd < d) { d = dd; best = n; } }
-  if (best && d < 200) { best.hearts = 1.5; best.bubble = 2.5; SFX.pet(); } else say('Подойди к ёлке, катку или магазину!');
+  if (best && d < 200) { best.hearts = 1.5; best.bubble = 2.5; SFX.pet(); } else say('Подойди к домику, ёлке, катку или магазину!');
 }
 
 // ---------- новогодний магазин ----------
