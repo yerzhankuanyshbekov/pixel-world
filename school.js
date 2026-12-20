@@ -1,6 +1,6 @@
 // ===== Пиксельный мир — школа: классы, расписание, учителя, уроки =====
 'use strict';
-if (!save.school) save.school = { grade: 1, stars: 0 };
+if (!save.school || typeof save.school !== 'object' || !(save.school.grade >= 1 && save.school.grade <= 12)) save.school = { grade: 1, stars: (save.school && save.school.stars) | 0 };
 
 // предметы: имя, учитель, внешность учителя
 const SUBJECTS = {
@@ -123,7 +123,8 @@ SCENES.school = {
 
 // ---------- урок ----------
 let LS = null;
-function startLesson(sub) { LS = { sub, n: 0, total: 3, q: null, wrong: false, done: false, jumps: 0, t: 0, msg: '' }; if (sub !== 'pe') LS.q = makeQuestion(sub, save.school.grade); go('lesson'); }
+function lessonQuestion() { let q; for (let i = 0; i < 20; i++) { q = makeQuestion(LS.sub, save.school.grade); if (!LS.asked.includes(q.q)) break; } LS.asked.push(q.q); return q; }
+function startLesson(sub) { LS = { sub, n: 0, total: 3, q: null, wrong: false, done: false, jumps: 0, t: 0, msg: '', asked: [] }; if (sub !== 'pe') LS.q = lessonQuestion(); go('lesson'); }
 SCENES.lesson = {
   enter() { if (!bgCache.room) bgCache.room = makeBg(SCHOOL_BG.room); },
   update(dt) { LS.t += dt; music(dt, 'castle'); },
@@ -151,12 +152,14 @@ SCENES.lesson = {
     }
     board(LS.q.q);
     LS.q.o.forEach((o, i) => button(o, 330 + i * 214, 420, 200, 64, () => {
-      if (o === LS.q.a) { SFX.star(); LS.n++; LS.msg = pick(['Молодец!', 'Правильно!', 'Отлично!', 'Умница!']); if (LS.n >= LS.total) finishLesson(); else LS.q = makeQuestion(LS.sub, save.school.grade); }
+      if (o === LS.q.a) { SFX.star(); LS.n++; LS.msg = pick(['Молодец!', 'Правильно!', 'Отлично!', 'Умница!']); if (LS.n >= LS.total) finishLesson(); else LS.q = lessonQuestion(); }
       else { SFX.hit(); LS.msg = 'Попробуй ещё раз!'; }
-    }, 'cream', o.length > 18 ? 15 : o.length > 14 ? 18 : 24));
+    }, 'cream', answerFont(o)));
     if (LS.msg) { rr(190, 470, 200, 44, 12, '#ffffff', null, 3); text(LS.msg, 290, 492, 20, OUT, 'center'); }
     for (let i = 0; i < LS.total; i++) ctx.drawImage(i < LS.n ? ART.starS : ART.heartE, 600 + i * 34, 530);
   },
   key(code) { if (code === 'Escape') go('school'); },
 };
+// PW-011: размер шрифта ответа подбирается так, чтобы текст помещался в кнопку 200 px с полями
+function answerFont(o) { for (const z of [24, 20, 18, 16]) { ctx.font = `700 ${z}px ${FONT}`; if (ctx.measureText(o).width <= 184) return z; } return 14; }
 function finishLesson() { LS.done = true; save.coins += 3; save.school.stars++; persist(); SFX.win(); }

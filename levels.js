@@ -244,6 +244,7 @@ function winLevel() {
   if (L.starGot && !save.stars.includes(L.n)) save.stars.push(L.n);
   L.firstWin = L.n > save.levels;
   save.levels = Math.max(save.levels, L.n); save.age = 8 + save.levels;
+  if (save.levels >= 10) save.worldsUnlocked = true;
   persist();
 }
 
@@ -383,7 +384,7 @@ SCENES.level = {
     if (L.state === 'lose') {
       dim(0.6); panel(380, 180, 520, 360);
       text('Ой!', 640, 248, 52, '#ff8cc6', 'center', 700, OUT);
-      text(cfg.title + ' оказался сильнее.', 640, 310, 24, '#ffffff', 'center');
+      text(cfg.final ? 'Боссы оказались сильнее.' : 'Этот босс оказался сильнее.', 640, 310, 24, '#ffffff', 'center');
       wrap(cfg.tip, 640, 350, 440, 19, '#d8d4ff', 'center', 1.25, 500);
       button('Ещё раз', 420, 430, 210, 64, () => startLevel(cfg.n));
       button('К уровням', 650, 430, 210, 64, () => go('levels'), 'cream');

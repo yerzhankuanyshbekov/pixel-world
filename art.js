@@ -65,7 +65,7 @@ function lookPal(look) {
   const h = HAIRS[look.hair] || HAIRS[0], sk = SKIRTS[look.skirt] || SKIRTS[0];
   return { K: OUT, Y: '#ffd23f', y: '#e9a21f', R: '#ff5c9a', H: h[0], h: h[1], d: h[2], S: '#ffdcc6', s: '#f2b89e', E: '#3a2a6a', e: '#7d6be0', w: '#ffffff', W: '#ffffff', P: '#ff9eb8',
     T: (TOPS[look.top] || TOPS[0])[0], B: sk[0], b: sk[1], O: (SHOES[look.shoes] || SHOES[0])[0], F: '#ff8cc6', L: '#4ccf6a', C: '#ff9f43', o: '#ffd23f', G: '#ff8cc6', Q: '#ffffff', A: '#bff3ff', a: '#ffc2e0', U: '#5ab8ff', u: '#2a88d0',
-    ...(look.tone >= 0 ? { S: BEAUTY.tone[look.tone][1], s: BEAUTY.tone[look.tone][2] } : {}), ...(look.blush >= 0 ? { P: BEAUTY.blush[look.blush] } : {}),
+    ...(BEAUTY.tone[look.tone] ? { S: BEAUTY.tone[look.tone][1], s: BEAUTY.tone[look.tone][2] } : {}), ...(look.blush >= 0 ? { P: BEAUTY.blush[look.blush] } : {}),
     M: BEAUTY.lips[look.lips] || OUT, Z: BEAUTY.shadow[look.shadow] || '#ffdcc6', J: BEAUTY.earrings[look.earrings] || '#ffd23f', N: BEAUTY.necklace[look.necklace] || '#ffd23f', n: look.necklace === 0 ? '#ff5c9a' : '#ffffff', V: BEAUTY.bracelet[look.bracelet] || '#ffd23f' };
 }
 function girlRows(look, legs, gun) {

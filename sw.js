@@ -1,7 +1,7 @@
 // Пиксельный мир — работа без интернета.
 // Меняй VERSION при каждом обновлении игры, чтобы планшет скачал новую версию.
-const VERSION = 'pixel-world-v14';
-const FILES = ['./', './index.html', './core.js?v=13', './art.js?v=13', './levels.js?v=13', './screens.js?v=13', './city.js?v=13', './school.js?v=13', './newyear.js?v=13', './markers.js?v=13', './beauty.js?v=13', './rooms.js?v=13', './nyrooms.js?v=13', './holidays.js?v=13', './main.js?v=13', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'pixel-world-v15';
+const FILES = ['./', './index.html', './core.js?v=14', './art.js?v=14', './levels.js?v=14', './screens.js?v=14', './city.js?v=14', './school.js?v=14', './newyear.js?v=14', './markers.js?v=14', './beauty.js?v=14', './rooms.js?v=14', './nyrooms.js?v=14', './holidays.js?v=14', './main.js?v=14', './menu.jpg', './level1.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -23,9 +23,12 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // свои файлы: сначала кэш (быстро и без интернета)
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-    return r;
-  })));
+  const save = r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; };
+  // сама страница: сначала сеть, чтобы обновление было видно сразу; без интернета — из кэша
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
+    e.respondWith(fetch(req).then(save).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./'))));
+    return;
+  }
+  // файлы игры: точное совпадение с номером версии из кэша, иначе сеть; без интернета — любая сохранённая копия
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(save).catch(() => caches.match(req, { ignoreSearch: true }))));
 });

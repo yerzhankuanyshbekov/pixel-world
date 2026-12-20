@@ -7,6 +7,7 @@ const MK_NAMES = ['Искорка', 'Пиксик', 'Бусинка', 'Марм�
 const MK_KINDS = [['walk', 'Зверёк', 'бегает и прыгает'], ['fly', 'Летун', 'летает рядом'], ['thing', 'Волшебная вещь', 'парит и сверкает']];
 const MK_SAY = ['Я ожил!', 'Гуляем!', 'Я твой рисунок!', 'Ура!', 'Привет!'];
 if (!Array.isArray(save.drawings)) save.drawings = [];
+save.drawings = save.drawings.filter(d => d && typeof d.g === 'string' && d.g.length === MK_N * MK_N).slice(0, MK_MAX);
 if (save.buddy === undefined) save.buddy = null;
 
 // --- рисунок хранится строкой: «.» пусто, a–p обычный маркер, A–P волшебный ---
@@ -155,8 +156,8 @@ SCENES.studio = {
     });
     [['pen', 'Маркер'], ['eraser', 'Ластик'], ['fill', 'Заливка']].forEach(([id, label], i) => button(label, 46 + i * 98, 552, 90, 48, () => { ST.tool = id; }, ST.tool === id ? 'pink' : 'purple', 18));
     button(ST.big ? 'Толсто' : 'Тонко', 46, 614, 90, 48, () => { ST.big = !ST.big; }, 'cream', 18);
-    button('Отменить', 144, 614, 90, 48, () => { const u = ST.undo.pop(); if (u) { ST.g = u.g; ST.m = u.m; } else say('Отменять нечего'); }, 'cream', 17);
-    button(ST.confirmClear ? 'Точно?' : 'Очистить', 242, 614, 90, 48, () => { if (ST.confirmClear) { mkClear(); ST.confirmClear = false; } else { ST.confirmClear = true; say('Нажми ещё раз, чтобы очистить лист'); } }, ST.confirmClear ? 'pink' : 'cream', 17);
+    button('Отменить', 144, 614, 90, 48, () => { const u = ST.undo.pop(); if (u) { ST.g = u.g; ST.m = u.m; } else say('Отменять нечего'); }, 'cream', 15);
+    button(ST.confirmClear ? 'Точно?' : 'Очистить', 242, 614, 90, 48, () => { if (ST.confirmClear) { mkClear(); ST.confirmClear = false; } else { ST.confirmClear = true; say('Нажми ещё раз, чтобы очистить лист'); } }, ST.confirmClear ? 'pink' : 'cream', 15);
     // лист
     rr(MK_X - 10, MK_Y - 10, MK_N * MK_C + 20, MK_N * MK_C + 20, 14, '#ffffff', '#ffd23f', 5);
     ctx.fillStyle = '#eceaf8'; for (let i = 1; i < MK_N; i++) { ctx.fillRect(MK_X + i * MK_C, MK_Y, 1, MK_N * MK_C); ctx.fillRect(MK_X, MK_Y + i * MK_C, MK_N * MK_C, 1); }
@@ -172,7 +173,7 @@ SCENES.studio = {
     text('Что дальше?', 1075, 168, 26, '#ffd23f', 'center');
     button('Оживить!', 924, 196, 302, 78, () => {
       if (cnt < 4) { say('Сначала нарисуй что-нибудь!'); return; }
-      if (!mc) { say('Оживают только рисунки волшебным маркером! Выбери «Волшебные маркеры».'); return; }
+      if (!mc) { say('Оживают только рисунки волшебным маркером!'); return; }
       const e = save.drawings[ST.editIdx]; if (!(e && !e.kind) && save.drawings.length >= MK_MAX) { say('Альбом полон! Удали старый рисунок в альбоме.'); return; }
       ST.phase = 'choose'; ST.kind = 'walk'; ST.name = pick(MK_NAMES); ST.t = 0; ST.str = mkEncode(ST.g, ST.m);
     }, mc && cnt >= 4 ? 'pink' : 'grey', 34);

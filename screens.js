@@ -11,7 +11,7 @@ const WORLDS = [
   { id: 'unicorns', name: 'Мир единорогов', sub: 'Радужные сады', icon: () => npcSprite('unicorn', 4).l },
   { id: 'judges', name: 'Мир судей', sub: 'Суды и лес', icon: () => npcSprite('owl', 4).l },
 ];
-const worldsOpen = () => save.chapterDone || save.levels >= 10;
+const worldsOpen = () => save.worldsUnlocked || save.chapterDone || save.levels >= 10;
 function darkBg(img = imgMenu, a = 0.74) { ctx.drawImage(img, 0, 0, W, H); dim(a); }
 
 // ================== ГЛАВНОЕ МЕНЮ ==================
@@ -49,7 +49,7 @@ SCENES.menu = {
         button('Начать главу заново', 460, 346, 360, 60, () => { confirmReset = true; }, 'cream');
         button('Закрыть', 460, 456, 360, 60, () => { settingsOpen = false; }, 'purple');
       } else {
-        wrap('Начать заново? Уровни и возраст сбросятся, а монеты, одежда и коллекция останутся.', 640, 280, 400, 21, '#ffffff', 'center', 1.3, 500);
+        wrap('Начать заново? Уровни и возраст сбросятся, а монеты, одежда, коллекция и открытые миры останутся.', 640, 280, 400, 21, '#ffffff', 'center', 1.3, 500);
         button('Да, заново', 450, 420, 180, 60, () => { restartChapter(); confirmReset = false; settingsOpen = false; say('Глава начата заново. Тебе снова 8 лет!'); }, 'pink');
         button('Нет', 650, 420, 180, 60, () => { confirmReset = false; }, 'cream');
       }
@@ -346,7 +346,7 @@ function petNearest() {
 // ================== ФИНАЛ ПЕРВОЙ ГЛАВЫ ==================
 let FIN = null;
 SCENES.finale = {
-  enter() { FIN = { t: 0, phase: 0, x: 80, parts: [] }; save.chapterDone = true; save.levels = 10; save.age = 18; persist(); SFX.win(); if (!bgCache.w_judges) bgCache.w_judges = makeBg(WORLD_BG.judges); },
+  enter() { FIN = { t: 0, phase: 0, x: 80, parts: [] }; save.chapterDone = true; save.worldsUnlocked = true; save.levels = 10; save.age = 18; persist(); SFX.win(); if (!bgCache.w_judges) bgCache.w_judges = makeBg(WORLD_BG.judges); },
   update(dt) {
     FIN.t += dt; music(dt, 'finale');
     const ph = FIN.t < 3.5 ? 0 : FIN.t < 9 ? 1 : FIN.t < 14 ? 2 : FIN.t < 18.5 ? 3 : 4;
@@ -368,7 +368,7 @@ SCENES.finale = {
     if (ph >= 2) {
       plaque('Мир судей', 'Тебе исполнилось 18 лет');
       const legs = ph === 2 && FIN.x < 640 ? (Math.floor(t * 9) % 2 ? 'walkA' : 'walkB') : 'idle';
-      if (ph === 3) { for (let i = 0; i < 24; i++) { const a = t * 4 + i * 0.26, r = 120 - (t - 14) * 20; ctx.fillStyle = i % 2 ? '#bff3ff' : '#ffd23f'; ctx.fillRect(640 + Math.cos(a) * r, 500 + Math.sin(a) * r * 0.5 - (i * 8), 8, 8); } if (Math.floor(t * 8) % 2) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(0, 0, W, H); } }
+      if (ph === 3) { for (let i = 0; i < 24; i++) { const a = t * 4 + i * 0.26, r = 120 - (t - 14) * 20; ctx.fillStyle = i % 2 ? '#bff3ff' : '#ffd23f'; ctx.fillRect(640 + Math.cos(a) * r, 500 + Math.sin(a) * r * 0.5 - (i * 8), 8, 8); } { const glow = Math.sin(Math.PI * clamp((t - 14) / 4.5, 0, 1)) * 0.55; ctx.fillStyle = `rgba(255,255,255,${glow.toFixed(3)})`; ctx.fillRect(0, 0, W, H); } }
       drawGirl(FIN.x, FLOOR, 1, legs, false, save.look, ph >= 4, false);
       if (ph === 3) text('Превращение…', 640, 220, 40, '#ffffff', 'center', 700, OUT);
     }

@@ -24,15 +24,40 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 
 // --- сохранение ---
 const SAVE_KEY = 'pixel-world-save-v1';
-const DEFAULT_SAVE = { levels: 0, age: 8, coins: 0, sound: true, fairy: false, chapterDone: false,
+const DEFAULT_SAVE = { levels: 0, age: 8, coins: 0, sound: true, fairy: false, chapterDone: false, worldsUnlocked: false,
   look: { gender: 'girl', born: 'home', style: 'long', hair: 0, top: 0, skirt: 0, shoes: 0, head: 'crown', wings: false,
     lips: -1, shadow: -1, blush: -1, tone: -1, earrings: -1, necklace: -1, bracelet: -1, wand: false, aura: false, butterflies: false, perfume: null },
   owned: ['crown', 'cap'], figures: [], gifts: [], stars: [] };
 const clone = o => JSON.parse(JSON.stringify(o));
+// проверка сохранения: неверные поля заменяются значениями по умолчанию, остальное сохраняется
+function sanitizeSave(s) {
+  const d = clone(DEFAULT_SAVE);
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return d;
+  const out = { ...s };
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  for (const k of Object.keys(d)) {
+    const dv = d[k], v = s[k];
+    if (Array.isArray(dv)) out[k] = Array.isArray(v) ? v.filter(x => typeof x === 'string' || (typeof x === 'number' && Number.isFinite(x))) : dv;
+    else if (isObj(dv)) out[k] = { ...dv, ...(isObj(v) ? v : {}) };
+    else if (typeof dv === 'number') out[k] = typeof v === 'number' && Number.isFinite(v) ? v : dv;
+    else if (typeof dv === 'boolean') out[k] = typeof v === 'boolean' ? v : dv;
+  }
+  for (const k of Object.keys(d.look)) {
+    const dv = d.look[k], v = out.look[k];
+    if (dv === null) { if (v !== null && typeof v !== 'string') out.look[k] = null; }
+    else if (typeof v !== typeof dv || (typeof v === 'number' && !Number.isFinite(v))) out.look[k] = dv;
+  }
+  out.levels = clamp(Math.floor(out.levels), 0, 10); out.age = clamp(Math.floor(out.age), 8, 18); out.coins = Math.max(0, Math.floor(out.coins));
+  if (out.chapterDone || out.levels >= 10) out.worldsUnlocked = true;
+  return out;
+}
 let save = clone(DEFAULT_SAVE);
 try {
-  const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-  if (s) save = { ...save, ...s, look: { ...save.look, ...(s.look || {}) } };
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    try { save = sanitizeSave(JSON.parse(raw)); }
+    catch (e) { try { localStorage.setItem(SAVE_KEY + '-backup', raw); } catch (_) {} } // испорченное сохранение не теряется: копия
+  }
 } catch (e) {}
 if (!save.owned.includes('cap')) save.owned.push('cap');
 const isBoy = () => save.look.gender === 'boy';
@@ -130,7 +155,7 @@ function wrap(s, x, y, maxW, size, color = '#ffffff', align = 'left', lineH = 1.
   lines.forEach((l, i) => text(l, x, y + i * size * lineH, size, color, align, weight));
   return lines.length;
 }
-const STYLES = { green: ['#4ccf6a', '#ffffff', '#ffffff'], cream: ['#ffe9c4', '#f0a43a', OUT], pink: ['#ff8cc6', '#ffffff', '#ffffff'], purple: ['#6a4ad0', '#c9b0ff', '#ffffff'], grey: ['#8a86a8', '#c9c5e6', '#ffffff'] };
+const STYLES = { green: ['#2a9a48', '#ffffff', '#ffffff'], cream: ['#ffe9c4', '#f0a43a', OUT], pink: ['#e0559a', '#ffffff', '#ffffff'], purple: ['#6a4ad0', '#c9b0ff', '#ffffff'], grey: ['#8a86a8', '#c9c5e6', '#ffffff'] };
 function button(label, x, y, w, h, act, kind = 'green', size = 26) {
   const hov = touching([x, y, w, h]);
   const st = STYLES[kind];
