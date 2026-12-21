@@ -123,7 +123,7 @@ function doctorCheck() {
 function healBear(o) {
   if (RS.healed[o.bear]) { say('Этот мишка уже здоров!'); return; }
   RS.healed[o.bear] = true; RS.bearHearts[o.bear] = 1.6; SFX.pet();
-  if (RS.healed.every(Boolean)) { save.coins += 3; persist(); SFX.win(); say('Все мишки здоровы! Спасибо, доктор! +3 монетки'); }
+  if (RS.healed.every(Boolean)) { const g = addCoins(3); persist(); SFX.win(); say('Все мишки здоровы! Спасибо, доктор!' + (g ? ' +' + g + ' ' + coinWord(g) : '')); }
   else say('Мишке наложили повязку. Ему уже лучше!');
 }
 function fishAction() {
@@ -146,7 +146,7 @@ SCENES.room = {
     const P = RS.P, def = RS.def; music(dt, def.music);
     for (const k of ['sleep', 'hearts', 'calm', 'swing', 'wish', 'iceT']) RS[k] = Math.max(0, RS[k] - dt);
     RS.bearHearts = RS.bearHearts.map(h => h - dt);
-    if (RS.check > 0) { RS.check -= dt; if (RS.check <= 0) { RS.check = 0; SFX.win(); if (!RS.checked) { RS.checked = true; save.coins += 1; persist(); say('Доктор: «Ты совершенно здоров! Держи витаминку» +1 монетка'); } else say('Доктор: «Ты здоров! Приходи ещё»'); } }
+    if (RS.check > 0) { RS.check -= dt; if (RS.check <= 0) { RS.check = 0; SFX.win(); if (!RS.checked) { RS.checked = true; const g = addCoins(1); persist(); say('Доктор: «Ты совершенно здоров! Держи витаминку»' + (g ? ' +1 монетка' : '')); } else say('Доктор: «Ты здоров! Приходи ещё»'); } }
     // рыбалка
     const F = RS.fish;
     if (F.phase === 'wait') { F.t -= dt; if (F.t <= 0) { F.phase = 'bite'; F.t = 1.3; SFX.coin(); say('Клюёт! Жми скорее!'); } }
@@ -245,11 +245,11 @@ SCENES.room = {
       const k = RS.fish.kind, im = fishSprite(k, 12); ctx.drawImage(im, 640 - im.width / 2, 250 + Math.sin(T * 6) * 6);
       text(FISH[k][0] + '!', 640, 380, 36, '#ffd23f', 'center', 700, OUT);
       text(k === 4 ? 'Золотая рыбка исполняет желания!' : 'Какая красивая рыбка!', 640, 425, 22, '#ffffff', 'center');
-      button('Отпустить в речку', 470, 462, 340, 64, () => { const bonus = k === 4 ? 5 : 1; save.coins += bonus; persist(); RS.fish.phase = null; SFX.pet(); say('Плыви, рыбка! Спасибо тебе: +' + bonus + (bonus === 1 ? ' монетка' : ' монеток')); for (let i = 0; i < 16; i++) RS.parts.push({ x: P.x + P.face * 250, y: 470, vx: rnd(-200, 200), vy: rnd(-400, -100), t: 0.8, c: pick(['#ffffff', '#8ad8ff']) }); }, 'pink', 26);
+      button('Отпустить в речку', 470, 462, 340, 64, () => { const bonus = addCoins(k === 4 ? 5 : 1); persist(); RS.fish.phase = null; SFX.pet(); say('Плыви, рыбка! Спасибо тебе' + (bonus ? ': +' + bonus + ' ' + coinWord(bonus) : '!')); for (let i = 0; i < 16; i++) RS.parts.push({ x: P.x + P.face * 250, y: 470, vx: rnd(-200, 200), vy: rnd(-400, -100), t: 0.8, c: pick(['#ffffff', '#8ad8ff']) }); }, 'pink', 26);
       return;
     }
     backButton(() => roomExit()); coinBadge();
-    plaque(def.name, RS.near ? 'Нажми «Нажать»: ' + RS.near.name : RS.swim ? 'Ты плаваешь! Прыжок — выпрыгнуть' : typeof def.hint === 'function' ? def.hint() : def.hint);
+    plaque(def.name, RS.near ? 'Нажми зелёную кнопку: ' + RS.near.name : RS.swim ? 'Ты плаваешь! Прыжок — выпрыгнуть' : typeof def.hint === 'function' ? def.hint() : def.hint);
     controls(true);
     const Lb = PAD.laser; rr(Lb[0], Lb[1], Lb[2], Lb[3], 16, RS.near ? 'rgba(76, 207, 106, 0.95)' : 'rgba(255, 140, 198, 0.95)', '#ffffff', 4);
     if (RS.near) text('Нажать', Lb[0] + Lb[2] / 2, Lb[1] + Lb[3] / 2, 22, '#ffffff', 'center', 700, 'rgba(0,0,0,0.25)'); else ctx.drawImage(ART.heartBig, Lb[0] + 36, Lb[1] + 36);

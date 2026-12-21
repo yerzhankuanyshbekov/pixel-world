@@ -19,12 +19,13 @@ const MENUBTN = { goal: [16, 170, 294, 72], map: [1166, 143, 100, 91], inv: [116
 let menuCol = null, settingsOpen = false, confirmReset = false;
 function sampleColor(img, x, y, fb) { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(img, x, y, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { return fb; } }
 SCENES.menu = {
-  enter() { settingsOpen = false; confirmReset = false; if (!menuCol) menuCol = { lvl: sampleColor(imgMenu, 262, 41, '#3c3a78'), coinL: sampleColor(imgMenu, 240, 119, '#3c3a78'), coinR: sampleColor(imgMenu, 1205, 40, '#3c3a78') }; },
+  enter() { settingsOpen = false; confirmReset = false; if (!menuCol) menuCol = { lvl: sampleColor(imgMenu, 262, 41, '#3c3a78'), coinL: sampleColor(imgMenu, 240, 119, '#3c3a78'), coinR: sampleColor(imgMenu, 1205, 40, '#3c3a78'), hp: sampleColor(imgMenu, 193, 74, '#e0559a') }; },
   update(dt) { music(dt, 'menu'); },
   draw() {
     ctx.drawImage(imgMenu, 0, 0, W, H);
     const cover = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
     cover(228, 27, 22, 28, menuCol.lvl); text(String(Math.min(save.levels + 1, 10)), 230, 42, 26, '#ffffff');
+    if (diff().hero !== 10) { cover(194, 64, 66, 20, menuCol.hp); text(diff().hero + ' / ' + diff().hero, 227, 74, 18, '#ffffff', 'center'); } // сердечки по выбранной сложности
     cover(160, 104, 60, 30, menuCol.coinL); text(String(save.coins), 166, 119, 26, '#ffffff');
     cover(1112, 20, 98, 40, menuCol.coinR); text(String(save.coins), 1161, 41, 30, '#ffffff', 'center');
     rr(22, 128, 90, 30, 10, '#ff8cc6', '#ffffff', 3); text(save.age + ' лет', 67, 143, 19, '#ffffff', 'center');
@@ -42,13 +43,16 @@ SCENES.menu = {
       hotspot(MENUBTN.settings, () => { settingsOpen = true; });
       hotspot(MENUBTN.plus, () => say('Монеты собирай на уровнях и в мирах!'));
     } else {
-      dim(0.55); panel(400, 140, 480, 450);
-      text('Настройки', 640, 192, 36, '#ffffff', 'center', 700, OUT);
+      dim(0.55); panel(360, 66, 560, 610);
+      text('Настройки', 640, 110, 36, '#ffffff', 'center', 700, OUT);
       if (!confirmReset) {
-        button(save.sound ? 'Звук: включён' : 'Звук: выключен', 460, 236, 360, 60, () => { save.sound = !save.sound; persist(); }, save.sound ? 'green' : 'grey');
-        button('Начать главу заново', 460, 312, 360, 60, () => { confirmReset = true; }, 'cream');
-        button('Смотреть вступление', 460, 388, 360, 60, () => { settingsOpen = false; go('intro'); }, 'pink');
-        button('Закрыть', 460, 496, 360, 60, () => { settingsOpen = false; }, 'purple');
+        text('Сложность', 640, 156, 22, '#ffd23f', 'center');
+        ['easy', 'normal', 'hard'].forEach((k, i) => button(DIFFS[k].name, 390 + i * 170, 176, 160, 56, () => { if (save.difficulty !== k) { save.difficulty = k; persist(); SFX.magic(); say('Сложность: ' + DIFFS[k].name + '. Меняется со следующего уровня.'); } }, save.difficulty === k ? 'pink' : 'purple', 22));
+        wrap(diff().note, 640, 258, 500, 18, '#d8d4ff', 'center', 1.25, 500);
+        button(save.sound ? 'Звук: включён' : 'Звук: выключен', 460, 306, 360, 60, () => { save.sound = !save.sound; persist(); }, save.sound ? 'green' : 'grey');
+        button('Начать главу заново', 460, 380, 360, 60, () => { confirmReset = true; }, 'cream');
+        button('Смотреть вступление', 460, 454, 360, 60, () => { settingsOpen = false; go('intro'); }, 'pink');
+        button('Закрыть', 460, 572, 360, 60, () => { settingsOpen = false; }, 'purple');
       } else {
         wrap('Начать заново? Уровни и возраст сбросятся, а монеты, одежда, коллекция и открытые миры останутся.', 640, 280, 400, 21, '#ffffff', 'center', 1.3, 500);
         button('Да, заново', 450, 420, 180, 60, () => { restartChapter(); confirmReset = false; settingsOpen = false; say('Глава начата заново. Тебе снова 8 лет!'); }, 'pink');
@@ -311,7 +315,7 @@ SCENES.world = {
     P.vy += 2300 * dt; P.y += P.vy * dt; if (P.y >= FLOOR) { P.y = FLOOR; P.vy = 0; P.ground = true; }
     P.vx = vx;
     for (const n of WS.npcs) { n.t += dt; n.x = n.home + Math.sin(n.t * 0.6) * 60; n.face = Math.cos(n.t * 0.6) > 0 ? 1 : -1; n.bubble -= dt; n.hearts -= dt; }
-    for (const c of WS.coins) if (!c.got && Math.abs(c.x - P.x) < 50 && c.y > P.y - 190 && c.y < P.y + 10) { c.got = true; WS.got++; save.coins++; persist(); SFX.coin(); }
+    for (const c of WS.coins) if (!c.got && Math.abs(c.x - P.x) < 50 && c.y > P.y - 190 && c.y < P.y + 10) { c.got = true; WS.got++; addCoins(1); persist(); SFX.coin(); }
   },
   draw() {
     const P = WS.P;

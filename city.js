@@ -199,7 +199,7 @@ SCENES.mini = {
       MG.ride += dt / 3.2; const t = Math.min(1, MG.ride);
       P.x = (54 + t * 200) * 4; P.y = (44 + t * 92 + Math.sin(t * Math.PI * 3) * 14) * 4 + 10;
       for (const c of MG.coins) if (!c.got && Math.hypot(c.x - P.x, c.y - (P.y - 60)) < 80) { c.got = true; MG.score++; SFX.coin(); }
-      if (t >= 1) { splash(P.x, FLOOR - 40); SFX.door(); MG.state = 'done'; MG.rides++; save.coins += MG.score; persist(); }
+      if (t >= 1) { splash(P.x, FLOOR - 40); SFX.door(); MG.state = 'done'; MG.rides++; MG.won = addCoins(MG.score); persist(); }
       return;
     }
     const left = keys.ArrowLeft || keys.KeyA || touching(PAD.left), right = keys.ArrowRight || keys.KeyD || touching(PAD.right);
@@ -215,13 +215,13 @@ SCENES.mini = {
       if (b.vy > 0 && b.x > 660 && b.y > 440 && Math.abs(b.x - MG.cat.x) < 90) { b.vy = -760 - Math.random() * 120; b.vx = -(260 + Math.random() * 120 + MG.score * 6); SFX.jump(); }
       if (Math.abs(b.x - 640) < 22 && b.y > 470) { b.vx = -b.vx * 0.6; b.x += Math.sign(b.vx) * 24; }
       if (b.x < 30 || b.x > 1250) b.vx = -b.vx;
-      if (b.y > FLOOR - 22) { if (b.x < 640) { MG.state = 'done'; SFX.lose(); MG.won = Math.min(12, Math.floor(MG.score / 2)); save.coins += MG.won; persist(); } else { MG.score += 3; SFX.star(); b.x = 980; b.y = 300; b.vx = -300; b.vy = -400; } }
+      if (b.y > FLOOR - 22) { if (b.x < 640) { MG.state = 'done'; SFX.lose(); MG.won = addCoins(Math.min(12, Math.floor(MG.score / 2))); persist(); } else { MG.score += 3; SFX.star(); b.x = 980; b.y = 300; b.vx = -300; b.vy = -400; } }
     }
     if (MG.type === 'yard') {
       if (Math.random() < dt * 2.2) MG.stars.push({ x: rnd(80, 1200), y: -30, v: rnd(180, 300) });
       for (const s of MG.stars) { s.y += s.v * dt; if (!s.got && Math.abs(s.x - P.x) < 60 && s.y > P.y - 190 && s.y < P.y) { s.got = true; MG.score++; SFX.coin(); } }
       MG.stars = MG.stars.filter(s => !s.got && s.y < H);
-      if (MG.t > 15) { MG.state = 'done'; MG.won = Math.ceil(MG.score / 2); save.coins += MG.won; persist(); SFX.win(); }
+      if (MG.t > 15) { MG.state = 'done'; MG.won = addCoins(Math.ceil(MG.score / 2)); persist(); SFX.win(); }
     }
   },
   draw() {
@@ -248,9 +248,9 @@ SCENES.mini = {
     }
     if (MG.state === 'done') {
       dim(0.45); panel(390, 220, 500, 300);
-      const got = type === 'aqua' ? MG.score : MG.won;
+      const got = MG.won;
       text(type === 'volley' ? 'Мяч упал!' : type === 'aqua' ? 'Плюх! Ура!' : 'Звонок на урок!', 640, 280, 36, '#ffd23f', 'center', 700, OUT);
-      ctx.drawImage(ART.coin, 560, 330); text('+' + got + ' монет', 606, 346, 26, '#ffffff');
+      ctx.drawImage(ART.coin, 560, 330); text('+' + got + ' ' + coinWord(got), 606, 346, 26, '#ffffff');
       button('Ещё раз', 420, 430, 200, 60, () => { const r = MG.rides; SCENES.mini.enter(type); MG.rides = r; }, 'cream');
       button(type === 'yard' ? 'В школу' : 'В город', 660, 430, 200, 60, () => go(type === 'yard' ? 'school' : 'city', type === 'yard' ? undefined : type));
     }

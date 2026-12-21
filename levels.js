@@ -116,11 +116,11 @@ function makeBoss(spec, id, scale, slot) {
   if (spec.sea) { y = FLOOR - h + 10; x = 1200 - w; }
   if (spec.move === 'float') { y = 300 - h / 2; x = 1170 - w; }
   if (slot !== undefined) { x = [1000, 820, 1080][slot] - (img ? w / 2 : 0); if (spec.move === 'float') y = [200, 260, 330][slot]; }
-  return { id, spec, img, w, h, x, y, homeX: x, homeY: y, hp: 3, max: 3, inv: 0, next: 2.2 + (slot || 0) * 0.7, ai: 0, warn: 0, pending: null, flash: 0, shake: 0, mode: 'idle', vx: 0, vy: 0, t: Math.random() * 6, dead: false };
+  return { id, spec, img, w, h, x, y, homeX: x, homeY: y, hp: diff().boss, max: diff().boss, inv: 0, next: 2.2 + (slot || 0) * 0.7, ai: 0, warn: 0, pending: null, flash: 0, shake: 0, mode: 'idle', vx: 0, vy: 0, t: Math.random() * 6, dead: false };
 }
 function startLevel(n) {
   const cfg = LEVELS[n - 1];
-  L = { cfg, n, state: 'intro', P: { x: 300, y: FLOOR, vx: 0, vy: 0, face: 1, ground: true, hp: 10, inv: 0, cool: 0, shootT: 0, walk: 0, kb: 0 },
+  L = { cfg, n, state: 'intro', P: { x: 300, y: FLOOR, vx: 0, vy: 0, face: 1, ground: true, hp: diff().hero, max: diff().hero, inv: 0, cool: 0, shootT: 0, walk: 0, kb: 0 },
     bosses: [], lasers: [], shots: [], drops: [], waves: [], minions: [], parts: [], texts: [], pickups: [], collected: 0, starGot: false, endT: 0, queue: [] };
   L.pickups = cfg.coins.map(([x, y]) => ({ x, y, kind: 'coin' }));
   if (!save.stars.includes(n)) L.pickups.push({ x: cfg.star[0], y: cfg.star[1], kind: 'star' });
@@ -130,7 +130,7 @@ function startLevel(n) {
 }
 function spawnFinal(slot) {
   const id = L.queue.shift(); if (!id) return;
-  const spec = { ...FINAL_SPEC[id], hp: 3, every: 3.2 };
+  const spec = { ...FINAL_SPEC[id], hp: diff().boss, every: 3.2 };
   const b = makeBoss(spec, id, 4, slot); b.slot = slot; b.spawnT = 0.8; L.bosses.push(b);
   burst(b.x + b.w / 2, b.y + b.h / 2, ['#b98cff', '#ffffff'], 16);
 }
@@ -201,7 +201,7 @@ function updateLevel(dt) {
     }
     if (b.mode === 'hop') { b.vy += 1400 * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y >= b.homeY) { b.y = b.homeY; b.mode = 'idle'; b.homeX = b.x; L.waves.push({ x: b.x + b.w * 0.2 }); b.shake = 0.3; SFX.roar(); } }
     if (b.pending) { b.warn -= dt; if (b.warn <= 0) { ATTACKS[b.pending](b); b.pending = null; } }
-    else if (b.mode === 'idle') { b.next -= dt; if (b.next <= 0) { b.pending = spec.attacks[b.ai++ % spec.attacks.length]; b.warn = 0.5; b.next = spec.every * (angry ? 0.75 : 1); } }
+    else if (b.mode === 'idle') { b.next -= dt; if (b.next <= 0) { b.pending = spec.attacks[b.ai++ % spec.attacks.length]; b.warn = 0.5; b.next = spec.every * (angry ? 0.75 : 1) / diff().speed; } }
     if (b.id !== 'demonImg' && overlapPlayer(bossBox(b))) { hurt(); P.kb = -700; }
   }
   // выстрелы, капли, волны, миньоны
@@ -213,8 +213,8 @@ function updateLevel(dt) {
   L.waves = L.waves.filter(v => !v.dead);
   for (const m of L.minions) {
     m.t += dt;
-    if (m.fly) { const a = Math.atan2(P.y - 100 - m.y, P.x - m.x); m.x += Math.cos(a) * 140 * dt; m.y += Math.sin(a) * 140 * dt + Math.sin(m.t * 6) * 40 * dt; }
-    else { m.x += Math.sign(P.x - m.x) * 110 * dt; }
+    if (m.fly) { const a = Math.atan2(P.y - 100 - m.y, P.x - m.x); m.x += Math.cos(a) * 140 * diff().speed * dt; m.y += Math.sin(a) * 140 * diff().speed * dt + Math.sin(m.t * 6) * 40 * dt; }
+    else { m.x += Math.sign(P.x - m.x) * 110 * diff().speed * dt; }
     if (hitsPlayer(m.x, m.y, 20)) { m.dead = true; hurt(); burst(m.x, m.y, ['#ffffff'], 6); }
   }
   L.minions = L.minions.filter(m => !m.dead);
@@ -240,7 +240,7 @@ function killBoss(b) {
 function winLevel() {
   L.state = 'win'; SFX.win();
   L.reward = 10 + L.n * 2;
-  save.coins += L.collected + L.reward;
+  L.coinGot = addCoins(L.collected + L.reward);
   if (L.starGot && !save.stars.includes(L.n)) save.stars.push(L.n);
   L.firstWin = L.n > save.levels;
   save.levels = Math.max(save.levels, L.n); save.age = 8 + save.levels;
@@ -325,9 +325,9 @@ function drawHud() {
     controls();
   }
   rr(124, 16, 244, 54, 12, '#2b2160', '#8a7ad0', 3);
-  for (let i = 0; i < 10; i++) ctx.drawImage(i < P.hp ? ART.heart : ART.heartE, 134 + i * 23, 32);
+  { const mx = P.max || 10, step = Math.min(23, 224 / mx); for (let i = 0; i < mx; i++) ctx.drawImage(i < P.hp ? ART.heart : ART.heartE, 134 + i * step, 32); }
   rr(124, 78, 188, 40, 12, '#2b2160', '#8a7ad0', 3);
-  ctx.drawImage(ART.coinS, 136, 86); text(String(save.coins + (L.state === 'win' ? 0 : L.collected)), 172, 98, 24);
+  ctx.drawImage(ART.coinS, 136, 86); text(String(save.coins + (L.state === 'win' ? 0 : Math.floor(L.collected * diff().coins))), 172, 98, 24);
   text(save.age + ' лет', 296, 98, 19, '#ffd23f', 'right');
   // здоровье боссов
   const alive = L.bosses.filter(b => !b.dead);
@@ -352,15 +352,16 @@ SCENES.level = {
     drawLevelScene(); drawHud();
     const cfg = L.cfg;
     if (L.state === 'intro') {
-      dim(0.5); panel(330, 140, 620, 440);
+      dim(0.5); panel(330, 140, 620, 456);
       ctx.drawImage(ART.star, 360, 166); ctx.drawImage(ART.star, 875, 166);
       text('Уровень ' + cfg.n + ': ' + cfg.title, 640, 190, 34, '#ffffff', 'center', 700, OUT);
       text(cfg.goal, 640, 238, 24, '#ffd23f', 'center');
       const lines = [['← →', cfg.car ? 'ехать' : 'бежать'], ['↑', 'прыгать'], ['Пробел', 'стрелять лазером'], ['Esc', 'пауза']];
       lines.forEach(([k, v], i) => { rr(430, 270 + i * 44, 120, 34, 8, '#ffe9c4', '#f0a43a', 3, false); text(k, 490, 287 + i * 44, 20, OUT, 'center'); text(v, 570, 287 + i * 44, 22, '#ffffff'); });
-      wrap('Подсказка: ' + cfg.tip, 640, 462, 540, 19, '#d8d4ff', 'center', 1.25, 500);
-      if (!save.stars.includes(cfg.n)) text('На уровне спрятана секретная звезда!', 640, 498, 18, '#ff8cf0', 'center');
-      button('Начать!', 530, 512, 220, 60, () => { L.state = 'play'; });
+      // строка про звезду идёт сразу под подсказкой, сколько бы строк в подсказке ни было
+      const tipLines = wrap('Подсказка: ' + cfg.tip, 640, 452, 540, 19, '#d8d4ff', 'center', 1.25, 500);
+      if (!save.stars.includes(cfg.n)) text('На уровне спрятана секретная звезда!', 640, 452 + tipLines * 24 + 2, 18, '#ff8cf0', 'center');
+      button('Начать!', 530, 528, 220, 60, () => { L.state = 'play'; });
     }
     if (L.state === 'pause') {
       dim(); panel(440, 180, 400, 350); text('Пауза', 640, 238, 40, '#ffffff', 'center', 700, OUT);
@@ -374,7 +375,7 @@ SCENES.level = {
       text('Победа!', 640, 222, 52, '#ffd23f', 'center', 700, OUT);
       text('Уровень ' + cfg.n + ' пройден!', 640, 280, 28, '#ffffff', 'center');
       if (L.firstWin) { rr(450, 306, 380, 46, 12, '#ff8cc6', '#ffffff', 3); text('Тебе теперь ' + save.age + ' лет!', 640, 329, 26, '#ffffff', 'center'); }
-      ctx.drawImage(ART.coin, 500, 370); text('+' + (L.collected + L.reward) + ' монет', 546, 386, 26, '#ffd23f');
+      ctx.drawImage(ART.coin, 500, 370); text('+' + L.coinGot + ' ' + coinWord(L.coinGot), 546, 386, 26, '#ffd23f');
       if (L.starGot) { ctx.drawImage(ART.secret, 730, 362); text('звезда!', 782, 386, 22, '#ff8cf0'); }
       const last = cfg.n === 10;
       if (last) text('Мир монстров пройден! Пора открывать миры…', 640, 440, 21, '#d8d4ff', 'center', 500);

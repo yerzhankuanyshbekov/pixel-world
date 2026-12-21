@@ -29,7 +29,8 @@ const DEFAULT_SAVE = { levels: 0, age: 8, coins: 0, sound: true, fairy: false, c
     lips: -1, shadow: -1, blush: -1, tone: -1, earrings: -1, necklace: -1, bracelet: -1, wand: false, aura: false, butterflies: false, perfume: null },
   owned: ['crown', 'cap'], figures: [], gifts: [], stars: [],
   // новые виды монет (золотые — это прежние save.coins), уход за телом, лаборатории, тайная комната, вступление
-  silver: 0, rainbow: 0, magic: 0, care: {}, potions: [], sweets: [], silverGot: [], secretFound: false, secretChest: false, introSeen: false };
+  silver: 0, rainbow: 0, magic: 0, care: {}, potions: [], sweets: [], silverGot: [], secretFound: false, secretChest: false, introSeen: false,
+  difficulty: 'normal', coinFrac: 0 };
 const clone = o => JSON.parse(JSON.stringify(o));
 // проверка сохранения: неверные поля заменяются значениями по умолчанию, остальное сохраняется
 function sanitizeSave(s) {
@@ -52,6 +53,8 @@ function sanitizeSave(s) {
   out.levels = clamp(Math.floor(out.levels), 0, 10); out.age = clamp(Math.floor(out.age), 8, 18);
   for (const k of ['coins', 'silver', 'rainbow', 'magic']) out[k] = Math.max(0, Math.floor(out[k]));
   if (typeof out.silverDay !== 'string') out.silverDay = '';
+  if (!['easy', 'normal', 'hard'].includes(out.difficulty)) out.difficulty = 'normal';
+  out.coinFrac = clamp(out.coinFrac, 0, 0.99);
   if (out.chapterDone || out.levels >= 10) out.worldsUnlocked = true;
   return out;
 }
@@ -68,6 +71,17 @@ const isBoy = () => save.look.gender === 'boy';
 // правило Мира судей: кто родился там, у того превращение наоборот
 const isSpirit = (look = save.look) => (look.gender === 'boy') !== (look.born === 'judges');
 const formName = () => isSpirit() ? 'лесной дух' : 'фея';
+// ---------- сложность: начальный, средний (как было раньше), сложный ----------
+// hero — сердечки героя, boss — жизни монстров, speed — как часто атакуют боссы и как быстро бегают их помощники, coins — сколько монет даётся
+const DIFFS = {
+  easy: { name: 'Начальный', hero: 12, boss: 2, speed: 0.8, coins: 1.5, note: 'Монстры слабее, сердечек 12, монет в полтора раза больше' },
+  normal: { name: 'Средний', hero: 10, boss: 3, speed: 1, coins: 1, note: 'Обычная игра: 10 сердечек, монстрам 3 попадания' },
+  hard: { name: 'Сложный', hero: 6, boss: 4, speed: 1.25, coins: 0.5, note: 'Монстры сильнее и быстрее, сердечек 6, монет в 2 раза меньше' },
+};
+const diff = () => DIFFS[save.difficulty] || DIFFS.normal;
+// все монеты за игру начисляются здесь: на сложном половина, на начальном — в полтора раза больше (дробные части копятся)
+function addCoins(n) { const v = n * diff().coins + (save.coinFrac || 0), got = Math.floor(v + 1e-9); save.coinFrac = clamp(v - got, 0, 0.99); save.coins += got; return got; }
+const coinWord = n => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? 'монет' : b === 1 ? 'монета' : b >= 2 && b <= 4 ? 'монеты' : 'монет'; };
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 function restartChapter() { save.levels = 0; save.age = 8; save.fairy = false; save.chapterDone = false; save.look.wings = save.owned.includes('wings') && save.look.wings; persist(); }
 

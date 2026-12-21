@@ -4,6 +4,10 @@ let last = performance.now();
 let crashed = false;
 function frame(now) {
   requestAnimationFrame(frame); // следующий кадр планируется сразу: ошибка не остановит игру
+  tick(now);
+}
+// один кадр игры: обновить, нарисовать, обработать нажатия
+function tick(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now; T += dt;
   buttons = [];
   try {
@@ -30,4 +34,8 @@ function boot() {
 const loaded = img => img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 Promise.all([loaded(imgMenu), loaded(imgLevel), document.fonts ? document.fonts.load("700 24px 'Pixelify Sans'").catch(() => {}) : 0]).then(boot);
-window.__pw = { go, startLevel, get save() { return save; }, get L() { return L; } };
+window.__pw = { go, startLevel, get save() { return save; }, get L() { return L; },
+  // для проверочной страницы tests/ (только на компьютере): доступ к сценам и их состоянию
+  get scene() { return sceneName; }, get crashed() { return crashed; }, set crashed(v) { crashed = v; }, get buttons() { return buttons; },
+  get IN() { return IN; }, get CS() { return CS; }, get RS() { return RS; }, get BS() { return BS; }, get MG() { return MG; },
+  SCENES, ROOMS, BUILDINGS, DIFFS, girlCache, setColTab: i => { colTab = i; }, setSettings: v => { settingsOpen = v; } };

@@ -130,7 +130,7 @@ function openNyBox(b) {
   b.got = true; save.nyGot.push(b.i); persist(); SFX.buy();
   const left = NY_GIFTS.filter(id => !save.gifts.includes(id));
   if (left.length && Math.random() < 0.6) { const id = pick(left); save.gifts.push(id); persist(); NY.reveal = { t: 0, id, name: GIFTS.find(g => g[0] === id)[1] + '!', col: b.col === '#ffffff' ? '#2a9a48' : b.col }; }
-  else { save.coins += 3; persist(); NY.reveal = { t: 0, id: null, name: '+3 монеты!', col: b.col === '#ffffff' ? '#2a9a48' : b.col }; }
+  else { const g = addCoins(3); persist(); NY.reveal = { t: 0, id: null, name: '+' + g + ' ' + coinWord(g) + '!', col: b.col === '#ffffff' ? '#2a9a48' : b.col }; }
 }
 function lightTree() {
   if (!NY.lit) { NY.lit = true; SFX.magic(); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, s = 150 + Math.random() * 300; NY.parts.push({ x: 1920, y: 200, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 1.5, c: pick(NY_BALLS.concat(['#ffd23f'])) }); } say('Ёлочка, гори! Огоньки зажглись!'); }

@@ -140,7 +140,7 @@ SCENES.lesson = {
     if (LS.done) {
       board(LS.sub === 'six' ? 'Урок окончен! Ты настоящий стилист!' : 'Урок окончен! Молодец!', 36);
       for (let i = 0; i < 3; i++) ctx.drawImage(ART.star, 560 + i * 60, 230 + Math.sin(T * 4 + i) * 6);
-      text('+3 монеты · +1 звезда в дневник', 640, 330, 24, '#ffd23f', 'center', 700, OUT);
+      text('+' + LS.coinGot + ' ' + coinWord(LS.coinGot) + ' · +1 звезда в дневник', 640, 330, 24, '#ffd23f', 'center', 700, OUT);
       button('На перемену', 420, 420, 210, 60, () => go('mini', 'yard'), 'pink'); button('В школу', 650, 420, 210, 60, () => go('school'));
       return;
     }
@@ -162,4 +162,4 @@ SCENES.lesson = {
 };
 // PW-011: размер шрифта ответа подбирается так, чтобы текст помещался в кнопку 200 px с полями
 function answerFont(o) { for (const z of [24, 20, 18, 16]) { ctx.font = `700 ${z}px ${FONT}`; if (ctx.measureText(o).width <= 184) return z; } return 14; }
-function finishLesson() { LS.done = true; save.coins += 3; save.school.stars++; persist(); SFX.win(); }
+function finishLesson() { LS.done = true; LS.coinGot = addCoins(3); save.school.stars++; persist(); SFX.win(); }

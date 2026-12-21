@@ -60,7 +60,8 @@ const LEGS = {
 const BLASTER = ['...KKKKKKK.', 'KSSKGGGGQQK', 'KSSKGGGGGKK', '.KKKKKKKK..'];
 const WINGS = ['..KK..........KK..', '.KAAK........KAAK.', 'KAAAAK......KAAAAK', 'KAaAAAK....KAAAaAK', 'KAAaAAK....KAaAAAK', '.KAAAAAK..KAAAAAK.', '..KAAAK....KAAAK..', '...KAAK....KAAK...', '....KK......KK....'];
 const GPX = 5, GW = 32;
-const girlCache = new Map();
+// готовые картинки героя: храним не больше 48 последних (каждая ~240 КБ), самые старые удаляются — память не растёт при частой смене нарядов
+const girlCache = new Map(), GIRL_CACHE_MAX = 48;
 function lookPal(look) {
   const h = HAIRS[look.hair] || HAIRS[0], sk = SKIRTS[look.skirt] || SKIRTS[0];
   return { K: OUT, Y: '#ffd23f', y: '#e9a21f', R: '#ff5c9a', H: h[0], h: h[1], d: h[2], S: '#ffdcc6', s: '#f2b89e', E: '#3a2a6a', e: '#7d6be0', w: '#ffffff', W: '#ffffff', P: '#ff9eb8',
@@ -86,12 +87,14 @@ function girlRows(look, legs, gun) {
 // кадры героини: r — смотрит вправо, l — влево
 function girl(look, legs = 'idle', gun = false, fairy = false) {
   const key = JSON.stringify(look) + legs + gun + fairy;
-  if (girlCache.has(key)) return girlCache.get(key);
+  if (girlCache.has(key)) { const f = girlCache.get(key); girlCache.delete(key); girlCache.set(key, f); return f; }
   const c = document.createElement('canvas'); c.width = GW * GPX; c.height = 38 * GPX; const g = c.getContext('2d');
   const pal = lookPal(look);
   g.drawImage(sprite(girlRows(look, legs, gun), pal, GPX), 0, 0);
   if (look.wand && !gun) g.drawImage(sprite(WAND, { K: OUT, Y: '#ffd23f', W: '#ffffff', G: '#ff8cc6' }, GPX), 19 * GPX, 18 * GPX);
-  const f = { r: c, l: mirror(c) }; girlCache.set(key, f); return f;
+  const f = { r: c, l: mirror(c) }; girlCache.set(key, f);
+  while (girlCache.size > GIRL_CACHE_MAX) girlCache.delete(girlCache.keys().next().value);
+  return f;
 }
 // большие крылья торчат по бокам: у феи голубые, у лесного духа — зелёные листья
 const WING_HALF = ['....KKK.....', '..KKAAAK....', '.KAAAAAAK...', 'KAAaAAAAAK..', 'KAAAaAAAAAK.', 'KAAAAaAAAAK.', '.KAAAAaAAAK.', '..KAAAAAAAK.', '...KKAAAAAK.', '..KAAAAAAK..', '.KAAaAAAK...', '.KAAAaAK....', '..KAAAK.....', '...KKK......'];
